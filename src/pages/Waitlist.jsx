@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { apiUrl, getApiErrorMessage } from '../auth/api';
+import { trackWaitlistSignup } from '../lib/analytics';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -51,6 +52,8 @@ const Waitlist = () => {
         return;
       }
 
+      // GA4 lead event — no email or other personal data is sent.
+      trackWaitlistSignup({ already_registered: Boolean(data.already_registered) });
       setSubmitted({ alreadyRegistered: Boolean(data.already_registered) });
     } catch (submitError) {
       setError(

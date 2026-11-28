@@ -1,4 +1,6 @@
-import { Navigate, Routes, Route } from 'react-router-dom';
+import { Navigate, Routes, Route, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
+import { trackPageView } from './lib/analytics';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import PublicOnlyRoute from './components/PublicOnlyRoute';
@@ -28,8 +30,19 @@ import Waitlist from './pages/Waitlist';
 import AdminWaitlist from './pages/AdminWaitlist';
 import AnchorShowcase from './pages/AnchorShowcase';
 
+// Sends a GA4 page_view on every SPA route change.
+const AnalyticsTracker = () => {
+  const location = useLocation();
+  useEffect(() => {
+    trackPageView(`${location.pathname}${location.search}`);
+  }, [location.pathname, location.search]);
+  return null;
+};
+
 function App() {
   return (
+    <>
+    <AnalyticsTracker />
     <Routes>
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
@@ -67,6 +80,7 @@ function App() {
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Route>
     </Routes>
+    </>
   );
 }
 

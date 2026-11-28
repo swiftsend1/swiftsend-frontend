@@ -23,6 +23,7 @@ const Navbar = () => {
     { to: '/send', label: 'Send money' },
     { to: '/receive', label: 'Receive money' },
     { to: '/rates', label: 'Exchange rates' },
+    { to: '/waitlist', label: 'Waitlist' },
   ];
 
   return (

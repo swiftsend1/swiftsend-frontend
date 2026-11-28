@@ -24,6 +24,8 @@ import ForgotPassword from './pages/ForgotPassword';
 import Register from './pages/Register';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminLogin from './pages/AdminLogin';
+import Waitlist from './pages/Waitlist';
+import AdminWaitlist from './pages/AdminWaitlist';
 import AnchorShowcase from './pages/AnchorShowcase';
 
 function App() {
@@ -34,6 +36,7 @@ function App() {
         <Route path="rates" element={<ExchangeRates />} />
         <Route path="help" element={<Help />} />
         <Route path="verify" element={<Verify />} />
+        <Route path="waitlist" element={<Waitlist />} />
 
         <Route element={<ProtectedRoute />}>
           <Route element={<AppShell />}>
@@ -60,6 +63,7 @@ function App() {
       <Route path="/admin/login" element={<AdminPublicOnlyRoute><AdminLogin /></AdminPublicOnlyRoute>} />
       <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
         <Route index element={<AdminDashboard />} />
+        <Route path="waitlist" element={<AdminWaitlist />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Route>
     </Routes>

@@ -14,7 +14,10 @@ const Footer = () => {
             </span>
             <span className="text-base font-black tracking-[-0.04em] text-white">SwiftSend</span>
           </Link>
-          <Link to="/help" className="text-xs font-bold text-white/60 transition hover:text-[#e3bb49]">Help centre</Link>
+          <div className="flex items-center gap-5">
+            <Link to="/waitlist" className="text-xs font-bold text-white/60 transition hover:text-[#e3bb49]">Waitlist</Link>
+            <Link to="/help" className="text-xs font-bold text-white/60 transition hover:text-[#e3bb49]">Help centre</Link>
+          </div>
         </div>
         <div className="flex flex-col gap-2 border-t border-white/10 pt-5 text-[11px] font-semibold text-white/35 sm:flex-row sm:items-center sm:justify-between">
           <p>Move money simply.</p>

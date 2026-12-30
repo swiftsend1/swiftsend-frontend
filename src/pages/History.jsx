@@ -1,24 +1,92 @@
-import { useEffect,useMemo,useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowDownLeft,ArrowRight,ArrowUpRight,Clock3,LoaderCircle,Search,Send } from 'lucide-react';
-import { useAuth } from '../auth/AuthContext';
-import { getApiErrorMessage } from '../auth/api';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Search, Send } from 'lucide-react';
+import ActivityList from '../components/ActivityList';
+import { Button, Card, ErrorBox, Loading } from '../components/ui';
+import { activityItems } from '../lib/activity';
+import { errorMessage } from '../lib/api';
+import { listReceived, listTransfers } from '../services/swiftsend';
 
-const statusStyle=(status='')=>['completed','delivered'].includes(status.toLowerCase())?{background:'var(--accent-soft)',color:'var(--accent-strong)'}:['failed','cancelled'].includes(status.toLowerCase())?{background:'rgba(239,68,68,.12)',color:'#dc2626'}:{background:'var(--surface-muted)',color:'var(--muted)'};
-const money=(value,currency)=>value===null||value===undefined?'—':`${value} ${currency||''}`.trim();
-const History=()=>{
- const {authFetch}=useAuth();const [items,setItems]=useState([]);const [loading,setLoading]=useState(true);const [error,setError]=useState('');const [query,setQuery]=useState('');const [filter,setFilter]=useState('all');
- useEffect(()=>{let cancelled=false;authFetch('/api/remittances/').then(async r=>{const data=await r.json().catch(()=>[]);if(!r.ok)throw new Error(getApiErrorMessage(data,'Unable to load transfers.'));if(!cancelled)setItems(Array.isArray(data)?data:(data?.results||[]));}).catch(e=>{if(!cancelled)setError(e.message);}).finally(()=>{if(!cancelled)setLoading(false);});return()=>{cancelled=true;};},[authFetch]);
- const filtered=useMemo(()=>items.filter(txn=>{const term=query.toLowerCase();const matches=[txn.reference,txn.recipient_name,txn.sender_country,txn.receive_currency].some(v=>String(v||'').toLowerCase().includes(term));const s=(txn.status||'').toLowerCase();return matches&&(filter==='all'||(filter==='completed'?['completed','delivered'].includes(s):filter==='pending'?!['completed','delivered','failed','cancelled'].includes(s):['failed','cancelled'].includes(s)));}),[items,query,filter]);
- const counts={all:items.length,completed:items.filter(x=>['completed','delivered'].includes((x.status||'').toLowerCase())).length,pending:items.filter(x=>!['completed','delivered','failed','cancelled'].includes((x.status||'').toLowerCase())).length};
- return <div className="mx-auto max-w-6xl space-y-6 sm:space-y-8">
-  <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-[10px] font-extrabold uppercase tracking-[.18em]" style={{color:'var(--accent-strong)'}}>Your money activity</p><h2 className="ss-title mt-2 text-2xl font-black sm:text-3xl">Transfer history</h2><p className="ss-copy mt-1 text-sm">See where your transfers are and review their details.</p></div><Link to="/send" className="ss-press ss-primary min-h-11 active:scale-[.98]"><Send size={16}/> New transfer</Link></header>
-  <div className="grid grid-cols-3 gap-2 sm:gap-3">{[{label:'All transfers',value:counts.all},{label:'Completed',value:counts.completed},{label:'In progress',value:counts.pending}].map((x,i)=><div key={x.label} className="ss-enter ss-surface rounded-2xl p-3 sm:p-4" style={{animationDelay:`${i*45}ms`}}><p className="text-xl font-black tabular-nums sm:text-2xl">{loading?'—':x.value}</p><p className="ss-copy mt-1 text-[10px] font-semibold sm:text-xs">{x.label}</p></div>)}</div>
-  <section className="ss-surface overflow-hidden rounded-[22px]">
-   <div className="space-y-3 border-b p-4 sm:flex sm:items-center sm:justify-between sm:space-y-0 sm:p-5" style={{borderColor:'var(--border)'}}><div><h3 className="text-base font-extrabold">Your transfers</h3><p className="ss-copy mt-1 text-xs">{filtered.length} result{filtered.length===1?'':'s'}</p></div><div className="flex flex-col gap-2 sm:flex-row"><label className="relative"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2" style={{color:'var(--muted)'}}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search reference or recipient" className="ss-input min-h-10 pl-9 text-xs sm:w-64"/></label><select value={filter} onChange={e=>setFilter(e.target.value)} className="ss-input min-h-10 text-xs sm:w-36"><option value="all">All statuses</option><option value="completed">Completed</option><option value="pending">In progress</option><option value="failed">Failed</option></select></div></div>
-   {error&&<p role="alert" className="m-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-   {loading?<div className="flex items-center justify-center gap-2 p-12 text-sm" style={{color:'var(--muted)'}}><LoaderCircle size={17} className="animate-spin"/> Loading your activity…</div>:filtered.length===0?<div className="px-5 py-14 text-center"><span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl" style={{background:'var(--accent-soft)'}}><Clock3 size={22}/></span><p className="mt-4 text-sm font-extrabold">{items.length?'No matching transfers':'No transfers yet'}</p><p className="ss-copy mt-1 text-xs">{items.length?'Try another search or status filter.':'Your transfer history will appear here after you create a transfer.'}</p>{!items.length&&<Link to="/send" className="ss-primary mt-4">Send your first transfer <ArrowRight size={15}/></Link>}</div>:<div className="divide-y" style={{borderColor:'var(--border)'}}>{filtered.map((txn,i)=>(<Link key={txn.reference} to={`/track?ref=${encodeURIComponent(txn.reference)}`} className="ss-press ss-enter flex items-center gap-3 p-4 transition hover:bg-black/[.025] sm:px-5" style={{animationDelay:`${i*40}ms`}}><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{background:'var(--accent-soft)',color:'var(--text)'}}>{['completed','delivered'].includes((txn.status||'').toLowerCase())?<ArrowDownLeft size={17}/>:<ArrowUpRight size={17}/>}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-extrabold">{txn.recipient_name||'Transfer recipient'}</span><span className="ss-copy mt-1 block truncate font-mono text-[10px]">{txn.reference} · {txn.sender_country||'—'} → {txn.recipient_country||txn.receive_currency||'—'}</span><span className="ss-copy mt-1 block text-[10px] sm:hidden">{txn.created_at?new Date(txn.created_at).toLocaleDateString():'Date unavailable'}</span></span><span className="shrink-0 text-right"><span className="block text-xs font-extrabold tabular-nums sm:text-sm">{money(txn.send_amount,txn.send_currency)}</span><span className="mt-1 block text-[10px]" style={{color:'var(--muted)'}}>Gets {money(txn.receive_amount,txn.receive_currency)}</span></span><span className="hidden shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold capitalize sm:inline-flex" style={statusStyle(txn.status)}>{(txn.status||'pending').replace(/_/g,' ')}</span><ArrowRight size={15} className="shrink-0" style={{color:'var(--muted)'}}/></Link>))}</div>}
-  </section>
- </div>;
+const TABS = [
+  { id: 'all', label: 'All' },
+  { id: 'sent', label: 'Sent', kind: 'sent' },
+  { id: 'received', label: 'Received', kind: 'in' },
+  { id: 'withdrawals', label: 'Withdrawals', kind: 'out' },
+];
+
+/** Everything sent, received and withdrawn, newest first. */
+const History = () => {
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.find((t) => t.id === params.get('tab')) ?? TABS[0];
+  const [sent, setSent] = useState({ items: [], cursor: null, loaded: false });
+  const [received, setReceived] = useState({ items: [], cursor: null, loaded: false });
+  const [error, setError] = useState(null);
+  const [query, setQuery] = useState('');
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  useEffect(() => {
+    let current = true;
+    Promise.all([listTransfers(), listReceived()])
+      .then(([s, r]) => {
+        if (!current) return;
+        setSent({ items: s.transfers, cursor: s.nextCursor, loaded: true });
+        setReceived({ items: r.transfers, cursor: r.nextCursor, loaded: true });
+      })
+      .catch((e) => current && setError(errorMessage(e)));
+    return () => { current = false; };
+  }, []);
+
+  const loadMore = async () => {
+    setLoadingMore(true);
+    try {
+      const [s, r] = await Promise.all([
+        sent.cursor ? listTransfers(sent.cursor) : null,
+        received.cursor ? listReceived(received.cursor) : null,
+      ]);
+      if (s) setSent((x) => ({ items: [...x.items, ...s.transfers], cursor: s.nextCursor, loaded: true }));
+      if (r) setReceived((x) => ({ items: [...x.items, ...r.transfers], cursor: r.nextCursor, loaded: true }));
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  const term = query.trim().toLowerCase();
+  const items = activityItems(sent.items, received.items, tab.kind).filter(
+    (i) => !term || i.title.toLowerCase().includes(term) || i.reference?.toLowerCase().includes(term),
+  );
+  const loaded = sent.loaded && received.loaded;
+  const more = !!(sent.cursor || received.cursor);
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex gap-1 overflow-x-auto rounded-2xl border p-1" role="tablist" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
+          {TABS.map((t) => (
+            <button key={t.id} type="button" role="tab" aria-selected={tab.id === t.id} onClick={() => setParams(t.id === 'all' ? {} : { tab: t.id }, { replace: true })} className="ss-pill shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold" style={tab.id === t.id ? { background: 'var(--accent)', color: '#17140c' } : { color: 'var(--muted)' }}>{t.label}</button>
+          ))}
+        </div>
+        <Link to="/send" className="ss-primary ss-press min-h-11 text-sm"><Send size={15} /> New transfer</Link>
+      </div>
+
+      <Card>
+        <label className="relative mb-2 block">
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--muted)' }} />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or reference" className="ss-input min-h-11 pl-9 text-sm" aria-label="Search activity" />
+        </label>
+        <ErrorBox>{error}</ErrorBox>
+        {!loaded && !error ? (
+          <Loading label="Loading your activity…" />
+        ) : (
+          <ActivityList items={items} empty={term ? `Nothing matches “${query.trim()}”.` : 'Nothing here yet.'} />
+        )}
+        {loaded && more && !term && (
+          <Button variant="secondary" busy={loadingMore} onClick={loadMore} className="mt-3 w-full">Load more</Button>
+        )}
+      </Card>
+    </div>
+  );
 };
+
 export default History;

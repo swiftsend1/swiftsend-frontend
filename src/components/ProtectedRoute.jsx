@@ -1,24 +1,15 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import PropTypes from 'prop-types';
 import { useAuth } from '../auth/AuthContext';
+import { Loading } from './ui';
 
-const ProtectedRoute = ({ allowedRoles }) => {
-  const { isAuthenticated, roles } = useAuth();
+/** Signed-in pages: wait while a saved session is restored, otherwise send people to log in. */
+const ProtectedRoute = () => {
+  const { status } = useAuth();
   const location = useLocation();
 
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location }} />;
-  }
-
-  if (allowedRoles?.length && !allowedRoles.some((role) => roles.includes(role))) {
-    return <Navigate to="/" replace state={{ authorizationError: true }} />;
-  }
-
+  if (status === 'loading') return <Loading label="Signing you in…" />;
+  if (status !== 'signedIn') return <Navigate to="/login" replace state={{ from: location }} />;
   return <Outlet />;
-};
-
-ProtectedRoute.propTypes = {
-  allowedRoles: PropTypes.arrayOf(PropTypes.string),
 };
 
 export default ProtectedRoute;

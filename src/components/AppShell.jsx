@@ -7,22 +7,28 @@ import AppSidebar from './AppSidebar';
 const titles = {
   '/dashboard': ['Home', 'Your money, made simpler.'],
   '/send': ['Send money', 'Send across borders with confidence.'],
-  '/receive': ['Receive money', 'Manage incoming transfers.'],
-  '/wallet': ['Wallet', 'Your funds and wallet activity.'],
-  '/history': ['Activity', 'Your recent money movement.'],
-  '/track': ['Track transfer', 'Follow your transfer to delivery.'],
-  '/withdraw': ['Withdraw', 'Move funds to your preferred destination.'],
-  '/profile': ['Profile', 'Manage your account and preferences.'],
-  '/anchor-demo': ['Technology showcase', 'Explore the technology behind SwiftSend.'],
-  '/rates': ['Exchange rates', 'Explore indicative currency conversions.'],
-  '/help': ['Help & support', 'Find answers about SwiftSend transfers.'],
+  '/receive': ['Receive money', 'How people send you money.'],
+  '/wallet': ['Wallet', 'Money waiting for you, and your accounts.'],
+  '/wallet/swap': ['Swap', 'Convert stablecoins to local currency.'],
+  '/history': ['Activity', 'Everything sent, received and withdrawn.'],
+  '/recipients': ['Recipients', 'People you send money to.'],
+  '/linked-accounts': ['Linked accounts', 'Where money goes in and what you pay from.'],
+  '/profile': ['Profile', 'Manage your account and security.'],
+};
+
+const titleOf = (path) => {
+  if (titles[path]) return titles[path];
+  if (path.startsWith('/transfers/')) return path.endsWith('/pay') ? ['Pay', 'Approve your payment.'] : ['Transfer', 'Where your money is.'];
+  if (path.startsWith('/received/')) return ['Money received', 'Withdraw it to your account.'];
+  if (path.startsWith('/linked-accounts/')) return ['Linked accounts', 'Add an account.'];
+  return ['Your account', 'Welcome back to SwiftSend.'];
 };
 
 export default function AppShell() {
   const { signOut } = useAuth();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [title, subtitle] = titles[location.pathname] || ['Your account', 'Welcome back to SwiftSend.'];
+  const [title, subtitle] = titleOf(location.pathname);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });

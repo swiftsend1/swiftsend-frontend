@@ -1,107 +1,87 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
-import { apiUrl } from './api';
+import { useNavigate } from 'react-router-dom';
+import { setAuthToken, setSessionExpiredHandler } from '../lib/api';
+import * as auth from '../services/auth';
+import { getCatalog } from '../services/swiftsend';
 
 const AuthContext = createContext(null);
-const SESSION_STORAGE_KEY = 'swiftsend.session';
+export const TOKEN_STORAGE_KEY = 'swiftsend.token';
 
-const readSession = () => {
+const readToken = () => {
   try {
-    const storedSession = sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (!storedSession) return null;
-
-    const parsedSession = JSON.parse(storedSession);
-    return parsedSession && parsedSession.authenticated === true ? parsedSession : null;
+    return sessionStorage.getItem(TOKEN_STORAGE_KEY);
   } catch {
-    sessionStorage.removeItem(SESSION_STORAGE_KEY);
     return null;
   }
 };
 
-const normalizeRoles = (roles) => {
-  if (Array.isArray(roles)) return roles;
-  return typeof roles === 'string' ? [roles] : [];
-};
-
-const normalizeSession = (payload) => {
-  const data = payload?.data ?? payload;
-  const accessToken = data?.accessToken ?? data?.access_token ?? data?.access ?? data?.token ?? null;
-  const refreshToken = data?.refreshToken ?? data?.refresh_token ?? data?.refresh ?? null;
-  const user = data?.user ?? data?.account ?? data?.profile ?? null;
-
-  if (!accessToken && !user && data?.authenticated !== true) {
-    throw new Error('The sign-in response did not include an authenticated session.');
-  }
-
-  return {
-    authenticated: true,
-    accessToken: typeof accessToken === 'string' ? accessToken : null,
-    refreshToken: typeof refreshToken === 'string' ? refreshToken : null,
-    user,
-    roles: normalizeRoles(data?.roles ?? user?.roles ?? user?.role),
-  };
-};
-
+/**
+ * The signed-in session: a bearer token kept for this browser tab, the user
+ * it belongs to and the catalog of countries and corridors.
+ */
 export const AuthProvider = ({ children }) => {
-  const [session, setSession] = useState(readSession);
+  const navigate = useNavigate();
+  const [status, setStatus] = useState(() => (readToken() ? 'loading' : 'signedOut'));
+  const [user, setUser] = useState(null);
+  const [catalog, setCatalog] = useState(null);
 
-  const signIn = useCallback((payload) => {
-    const nextSession = normalizeSession(payload);
-    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(nextSession));
-    setSession(nextSession);
+  const endSession = useCallback(() => {
+    setAuthToken(null);
+    sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    setUser(null);
+    setStatus('signedOut');
   }, []);
 
-  const signOut = useCallback(async () => {
+  const startSession = useCallback(async (token) => {
+    setAuthToken(token);
+    sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+    setUser(await auth.fetchMe());
+    setStatus('signedIn');
+  }, []);
+
+  const refreshCatalog = useCallback(async () => {
     try {
-      const headers = new Headers();
-      if (session?.accessToken) {
-        headers.set('Authorization', `Bearer ${session.accessToken}`);
-      }
-      if (session?.refreshToken) {
-        headers.set('Content-Type', 'application/json');
-      }
-
-      await fetch(apiUrl('/api/auth/logout/'), {
-        method: 'POST',
-        headers,
-        credentials: 'include',
-        body: session?.refreshToken ? JSON.stringify({ refresh: session.refreshToken }) : undefined,
-      });
+      setCatalog(await getCatalog());
     } catch {
-      // Clear the local session even if the server session has already expired.
-    } finally {
-      sessionStorage.removeItem(SESSION_STORAGE_KEY);
-      setSession(null);
+      // Pages show their own errors; keep the last catalog.
     }
-  }, [session]);
+  }, []);
 
-  const authFetch = useCallback(
-    (url, options = {}) => {
-      const headers = new Headers(options.headers);
+  useEffect(() => {
+    refreshCatalog();
+    const token = readToken();
+    if (token) startSession(token).catch(endSession);
+  }, [refreshCatalog, startSession, endSession]);
 
-      if (session?.accessToken && !headers.has('Authorization')) {
-        headers.set('Authorization', `Bearer ${session.accessToken}`);
-      }
+  useEffect(() => {
+    // Sessions end after 15 idle minutes on the server.
+    setSessionExpiredHandler(() => {
+      endSession();
+      navigate('/login', { replace: true, state: { expired: true } });
+    });
+    return () => setSessionExpiredHandler(null);
+  }, [endSession, navigate]);
 
-      return fetch(apiUrl(url), {
-        ...options,
-        headers,
-        credentials: 'include',
-      });
-    },
-    [session],
-  );
+  const signOut = useCallback(async () => {
+    await auth.signOut();
+    endSession();
+    navigate('/login', { replace: true });
+  }, [endSession, navigate]);
 
   const value = useMemo(
     () => ({
-      user: session?.user ?? null,
-      roles: session?.roles ?? [],
-      isAuthenticated: Boolean(session?.authenticated),
-      signIn,
+      status,
+      user,
+      catalog,
+      isAuthenticated: status === 'signedIn',
+      startSession,
       signOut,
-      authFetch,
+      refreshUser: async () => setUser(await auth.fetchMe()),
+      setUser,
+      refreshCatalog,
     }),
-    [authFetch, session, signIn, signOut],
+    [status, user, catalog, startSession, signOut, refreshCatalog],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -114,10 +94,6 @@ AuthProvider.propTypes = {
 // eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider.');
-  }
-
+  if (!context) throw new Error('useAuth must be used within an AuthProvider.');
   return context;
 };

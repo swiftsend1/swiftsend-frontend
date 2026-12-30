@@ -1,114 +1,54 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
-import Register from "./Register";
-import { AuthProvider } from "../auth/AuthContext";
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import Register from './Register';
+import { AuthProvider } from '../auth/AuthContext';
+import { bodyOf, mockApi } from '../test/mockApi';
 
-const fetchMock = vi.fn();
+afterEach(() => vi.unstubAllGlobals());
 
-vi.stubGlobal("fetch", fetchMock);
+const VerifyProbe = () => <p>verify page for {useLocation().state?.email}</p>;
 
 const renderRegister = () =>
   render(
-    <AuthProvider>
-      <MemoryRouter initialEntries={["/register"]}>
+    <MemoryRouter initialEntries={['/register']}>
+      <AuthProvider>
         <Routes>
           <Route path="/register" element={<Register />} />
-          <Route path="/dashboard" element={<div>home page</div>} />
-          <Route path="/login" element={<div>login page</div>} />
+          <Route path="/verify" element={<VerifyProbe />} />
         </Routes>
-      </MemoryRouter>
-    </AuthProvider>,
+      </AuthProvider>
+    </MemoryRouter>,
   );
 
-const submitRegisterForm = () => {
-  const form = screen.getByLabelText(/full name/i).closest("form");
-  fireEvent.submit(form);
+const fill = () => {
+  fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'Ada Lovelace' } });
+  fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'Ada@Example.test' } });
+  fireEvent.change(screen.getByLabelText(/country/i), { target: { value: 'TZ' } });
+  fireEvent.change(screen.getByLabelText(/phone number/i), { target: { value: '0712 345 678' } });
+  fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'correct horse' } });
+  fireEvent.submit(screen.getByLabelText(/full name/i).closest('form'));
 };
 
-const fillValidForm = () => {
-  fireEvent.change(screen.getByLabelText(/full name/i), {
-    target: { value: "Ada Lovelace" },
-  });
-  fireEvent.change(screen.getByLabelText(/email address/i), {
-    target: { value: "ada@example.com" },
-  });
-  fireEvent.change(screen.getByLabelText(/^password/i), {
-    target: { value: "Strong!pass123" },
-  });
-};
-
-describe("Register page", () => {
-  beforeEach(() => {
-    fetchMock.mockReset();
-    sessionStorage.clear();
-  });
-
-  it("renders the account creation form", () => {
+describe('Register page', () => {
+  it('creates the account and asks for the emailed code', async () => {
+    const fetchMock = mockApi({ 'POST /api/auth/sign-up/email': { body: { user: { id: 'u1' } } } });
     renderRegister();
-
-    expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/email address/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/^password/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /create free account/i })).toBeInTheDocument();
-  });
-
-  it("creates the account and signs the new user in", async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        access: "access-token",
-        refresh: "refresh-token",
-        user: { email: "ada@example.com", name: "Ada Lovelace" },
-        roles: ["individual"],
-      }),
+    fill();
+    expect(await screen.findByText('verify page for ada@example.test')).toBeInTheDocument();
+    expect(bodyOf(fetchMock, 'POST /api/auth/sign-up/email')).toMatchObject({
+      name: 'Ada Lovelace',
+      email: 'ada@example.test',
+      countryCode: 'TZ',
+      phone: '+255712345678',
+      password: 'correct horse',
     });
-
-    renderRegister();
-
-    fillValidForm();
-    submitRegisterForm();
-
-    await waitFor(() => expect(screen.getByText("home page")).toBeInTheDocument());
-
-    expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining("/api/auth/register/"),
-      expect.objectContaining({ method: "POST" }),
-    );
-    expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining("/api/auth/register/"),
-      expect.objectContaining({
-        body: JSON.stringify({
-          name: "Ada Lovelace",
-          email: "ada@example.com",
-          password: "Strong!pass123",
-        }),
-      }),
-    );
-
-    const storedSession = JSON.parse(sessionStorage.getItem("swiftsend.session") || "null");
-    expect(storedSession?.authenticated).toBe(true);
   });
 
-  it("shows a friendly error when the email is already registered", async () => {
-    fetchMock.mockResolvedValue({
-      ok: false,
-      status: 409,
-      json: async () => ({ detail: "An account with this email already exists." }),
-    });
-
+  it('says so when the email already has an account', async () => {
+    mockApi({ 'POST /api/auth/sign-up/email': { status: 422, body: { code: 'USER_ALREADY_EXISTS', message: 'User already exists' } } });
     renderRegister();
-
-    fillValidForm();
-    submitRegisterForm();
-
-    await waitFor(() =>
-      expect(
-        screen.getByText("This email is already registered. Try logging in instead."),
-      ).toBeInTheDocument(),
-    );
-
-    expect(screen.queryByText("home page")).not.toBeInTheDocument();
-    expect(sessionStorage.getItem("swiftsend.session")).toBeNull();
+    fill();
+    expect(await screen.findByText(/already/i)).toBeInTheDocument();
   });
 });

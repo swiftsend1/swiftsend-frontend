@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ReceiptText } from 'lucide-react';
 import PayoutAccountPicker from '../components/PayoutAccountPicker';
 import TransferRoute from '../components/TransferRoute';
 import { BackLink, Button, Card, ErrorBox, Loading, Rows, StatusBadge } from '../components/ui';
@@ -100,6 +101,10 @@ const TransferDetail = () => {
           t.withdrawal?.purpose === 'refund' && ['Refund to', t.withdrawal.accountHint],
         ]} />
       </Card>
+
+      {t.status !== 'pending' && t.status !== 'cancelled' && (
+        <Link to={`/transfers/${t.id}/receipt`} className="ss-press inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border px-5 text-sm font-black" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}><ReceiptText size={16} /> View receipt</Link>
+      )}
 
       <ErrorBox>{actionError}</ErrorBox>
 

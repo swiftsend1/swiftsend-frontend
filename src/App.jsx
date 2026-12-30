@@ -6,10 +6,17 @@ import ProtectedRoute from './components/ProtectedRoute';
 import PublicOnlyRoute from './components/PublicOnlyRoute';
 import AppShell from './components/AppShell';
 import { SwapDemoProvider } from './state/SwapDemo';
+import { DemoWalletProvider } from './state/DemoWallet';
 
 import Home from './pages/Home';
 import ExchangeRates from './pages/ExchangeRates';
 import Help from './pages/Help';
+import Solutions from './pages/Solutions';
+import HowItWorks from './pages/HowItWorks';
+import About from './pages/About';
+import Partners from './pages/Partners';
+import Demo, { DemoReceiptPage } from './pages/Demo';
+import TransferReceipt from './pages/TransferReceipt';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Verify from './pages/Verify';
@@ -41,12 +48,19 @@ const AnalyticsTracker = () => {
 function App() {
   return (
     <SwapDemoProvider>
+      <DemoWalletProvider>
       <AnalyticsTracker />
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="rates" element={<ExchangeRates />} />
           <Route path="help" element={<Help />} />
+          <Route path="solutions" element={<Solutions />} />
+          <Route path="how-it-works" element={<HowItWorks />} />
+          <Route path="about" element={<About />} />
+          <Route path="partners" element={<Partners />} />
+          <Route path="demo" element={<Demo />} />
+          <Route path="demo/receipt/:id" element={<DemoReceiptPage />} />
 
           <Route element={<ProtectedRoute />}>
             <Route element={<AppShell />}>
@@ -54,6 +68,7 @@ function App() {
               <Route path="send" element={<SendMoney />} />
               <Route path="transfers/:id" element={<TransferDetail />} />
               <Route path="transfers/:id/pay" element={<TransferPay />} />
+              <Route path="transfers/:id/receipt" element={<TransferReceipt />} />
               <Route path="received/:id" element={<ReceivedDetail />} />
               <Route path="receive" element={<ReceiveMoney />} />
               <Route path="wallet" element={<Wallet />} />
@@ -77,6 +92,7 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
+      </DemoWalletProvider>
     </SwapDemoProvider>
   );
 }

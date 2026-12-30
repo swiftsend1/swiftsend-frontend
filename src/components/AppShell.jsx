@@ -49,7 +49,7 @@ export default function AppShell() {
     <div className="ss-page min-h-screen" style={{ background: 'var(--page)' }}>
       <a href="#main-content" className="ss-skip-link">Skip to main content</a>
 
-      <header className="glass-nav sticky top-0 z-40 flex h-16 items-center justify-between gap-3 px-4 shadow-sm sm:px-6 lg:hidden" aria-label="Dashboard navigation">
+      <header className="glass-nav sticky top-0 z-40 flex h-16 print:hidden items-center justify-between gap-3 px-4 shadow-sm sm:px-6 lg:hidden" aria-label="Dashboard navigation">
         <Link to="/dashboard" className="inline-flex items-center gap-2.5 text-[17px] font-black tracking-tight text-[var(--text)]" aria-label="SwiftSend home">
           <Logo size={34} /> SwiftSend
         </Link>
@@ -61,7 +61,7 @@ export default function AppShell() {
       <div className="mx-auto flex max-w-[1600px]">
         <AppSidebar />
         <div className="min-w-0 flex-1">
-          {location.pathname !== '/dashboard' && <div className="flex items-center justify-between gap-4 border-b px-4 py-5 sm:px-7 lg:px-10" style={{ borderColor: 'var(--border)' }}>
+          {location.pathname !== '/dashboard' && <div className="flex items-center justify-between gap-4 border-b print:hidden px-4 py-5 sm:px-7 lg:px-10" style={{ borderColor: 'var(--border)' }}>
             <div className="min-w-0">
               <h1 className="ss-title text-2xl font-extrabold sm:text-[28px]">{title}</h1>
               <p className="ss-copy mt-1 hidden text-sm sm:block">{subtitle}</p>

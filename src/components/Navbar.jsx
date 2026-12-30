@@ -9,7 +9,6 @@ const Navbar = () => {
   const { isAuthenticated, signOut } = useAuth();
   const location = useLocation();
   const [open, setOpen] = useState(false);
-  const isLanding = location.pathname === '/';
   const isAuthPage = ['/login', '/register', '/verify', '/forgot-password'].includes(location.pathname);
 
   useEffect(() => { setOpen(false); }, [location.pathname]);
@@ -21,12 +20,15 @@ const Navbar = () => {
   }, [open]);
 
   const publicLinks = [
-    { to: '/rates', label: 'Exchange rates' },
-    { to: '/help', label: 'Help' },
+    { to: '/solutions', label: 'Solutions' },
+    { to: '/how-it-works', label: 'How it works' },
+    { to: '/demo', label: 'Demo' },
+    { to: '/partners', label: 'Partners' },
+    { to: '/about', label: 'About' },
   ];
 
   return (
-    <header className="sticky top-3 z-[70] px-3 sm:px-4">
+    <header className="sticky top-3 z-[70] px-3 print:hidden sm:px-4">
       <nav className="mx-auto flex h-14 min-w-0 max-w-[1320px] items-center justify-between gap-1.5 rounded-full border border-[var(--border)] bg-white/90 px-1.5 shadow-[0_16px_45px_-25px_rgba(22,22,22,.45)] backdrop-blur-2xl sm:h-16 sm:gap-3 sm:px-5 dark:bg-[#161616]/90" aria-label="Primary navigation">
         {isAuthenticated ? (
           <Link to="/dashboard" className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border)] px-3 text-sm font-semibold text-[var(--text)] transition hover:bg-[var(--surface-muted)]" aria-label="Go to home">
@@ -47,14 +49,14 @@ const Navbar = () => {
           {!isAuthenticated && <DarkModeToggle compact />}
           {!isAuthenticated && !isAuthPage && (
             <>
-              <div className="hidden items-center gap-0.5 sm:flex">
+              <div className="hidden items-center gap-0.5 lg:flex">
                 {publicLinks.map((l) => (
                   <Link key={l.to} to={l.to} className="rounded-lg px-3 py-2 text-sm font-semibold text-[var(--muted)] hover:text-[var(--text)]">{l.label}</Link>
                 ))}
               </div>
-              {!isLanding && !isAuthPage && <button
+              {!isAuthPage && <button
                 type="button"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-700 hover:bg-slate-50 sm:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-700 hover:bg-slate-50 lg:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                 onClick={() => setOpen((v) => !v)}
                 aria-label={open ? 'Close menu' : 'Open menu'}
                 aria-expanded={open}
@@ -73,7 +75,7 @@ const Navbar = () => {
             </>
           ) : !isAuthPage ? (
             <>
-              <Link to="/login" className={`${isLanding || isAuthPage ? 'inline-flex' : 'hidden'} h-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-bold text-[var(--text)] shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--surface-muted)] sm:h-auto sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm`}>Log in</Link>
+              <Link to="/login" className={`inline-flex h-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-bold text-[var(--text)] shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--surface-muted)] sm:h-auto sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm`}>Log in</Link>
               <Link to="/register" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-3 text-xs font-black text-[#17140c] shadow-[0_8px_20px_-10px_rgba(184,135,18,.8)] ring-1 ring-[var(--accent)]/50 transition hover:-translate-y-0.5 hover:brightness-105 sm:min-h-0 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-sm">
                 <span>Sign up</span>
                 <ArrowUpRight size={15} className="hidden text-[#e4b638] sm:block" />
@@ -83,8 +85,8 @@ const Navbar = () => {
         </div>
       </nav>
 
-      {!isAuthenticated && !isLanding && !isAuthPage && open && (
-        <div id="navbar-mobile-menu" className="mx-3 mt-2 rounded-3xl border border-slate-200 bg-white/95 px-3 py-3 shadow-xl backdrop-blur sm:hidden dark:border-slate-800 dark:bg-slate-950/95">
+      {!isAuthenticated && !isAuthPage && open && (
+        <div id="navbar-mobile-menu" className="mx-3 mt-2 rounded-3xl border border-slate-200 bg-white/95 px-3 py-3 shadow-xl backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-950/95">
           <div className="mx-auto flex max-w-[1320px] flex-col gap-1">
             {publicLinks.map((l) => (
               <Link key={l.to} to={l.to} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800" onClick={() => setOpen(false)}>

@@ -3,8 +3,8 @@
   publish = "dist"
 
 [build.environment]
-  VITE_API_BASE_URL = "https://backend-production-3886.up.railway.app"
-  NODE_VERSION = "20"
+  VITE_API_BASE_URL = "https://swiftappbackend.onrender.com"
+  NODE_VERSION = "22"
 
 [context.production]
   command = "npm run build"

@@ -43,7 +43,7 @@ const ExchangeRates = () => {
               </div>
             )}
             <QuickConvert key={from.code} from={from} corridors={corridors} onSend={send} sendLabel={isAuthenticated ? undefined : 'Create an account to send'} />
-            {catalog.ratesAsOf && (
+            {catalog.ratesAsOf && new Date(catalog.ratesAsOf).getFullYear() > 2000 && (
               <p className="ss-copy text-xs">
                 Rates as of {formatDateTime(catalog.ratesAsOf)}.{' '}
                 {catalog.attribution?.url ? <a href={catalog.attribution.url} target="_blank" rel="noreferrer" className="underline">{catalog.attribution.text}</a> : catalog.attribution?.text}

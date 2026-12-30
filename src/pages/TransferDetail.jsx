@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import PayoutAccountPicker from '../components/PayoutAccountPicker';
+import TransferRoute from '../components/TransferRoute';
 import { BackLink, Button, Card, ErrorBox, Loading, Rows, StatusBadge } from '../components/ui';
 import { countryOf } from '../data/countries';
 import { errorMessage } from '../lib/api';
@@ -76,6 +77,10 @@ const TransferDetail = () => {
         <StatusBadge status={status} />
         <p className="mt-2 text-sm">{explain(t)}</p>
       </div>
+
+      <Card>
+        <TransferRoute transfer={t} />
+      </Card>
 
       <Card className="space-y-4">
         <Rows rows={[

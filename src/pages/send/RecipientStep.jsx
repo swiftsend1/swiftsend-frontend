@@ -21,10 +21,10 @@ import { paidToOf } from '../../lib/accounts';
 const toChoice = (r) => ({ id: r.id, name: r.fullName, paidTo: paidToOf(r) });
 
 /** Pick who gets the money: someone saved, a new number or account, or a SwiftSend user. */
-const RecipientStep = ({ destination, quote, onChoose }) => {
+const RecipientStep = ({ destination, quote, handle, onChoose }) => {
   const saved = useResource(listRecipients);
   const bankOnly = destination.code === 'NG';
-  const [tab, setTab] = useState(bankOnly ? 'bank' : 'mobile');
+  const [tab, setTab] = useState(handle ? 'user' : bankOnly ? 'bank' : 'mobile');
 
   const eligible = (saved.data ?? []).filter((r) => r.countryCode === destination.code && r.type !== 'bank');
   const cap = MOBILE_MONEY_MAX[destination.currency];
@@ -73,13 +73,13 @@ const RecipientStep = ({ destination, quote, onChoose }) => {
         </div>
         {tab === 'mobile' && <MobileMoneyForm destination={destination} quote={quote} onChoose={onChoose} />}
         {tab === 'bank' && <BankAccountForm destination={destination} onChoose={onChoose} />}
-        {tab === 'user' && <SwiftsendSearch destination={destination} saved={saved.data ?? []} onChoose={onChoose} />}
+        {tab === 'user' && <SwiftsendSearch destination={destination} saved={saved.data ?? []} initialQuery={handle ? `@${handle}` : ''} onChoose={onChoose} />}
       </section>
     </div>
   );
 };
 
-RecipientStep.propTypes = { destination: PropTypes.object.isRequired, quote: PropTypes.object, onChoose: PropTypes.func.isRequired };
+RecipientStep.propTypes = { destination: PropTypes.object.isRequired, quote: PropTypes.object, handle: PropTypes.string, onChoose: PropTypes.func.isRequired };
 
 /** Reuses an already-saved recipient when the API says it exists. */
 async function findExisting(type, methodName, last4) {
@@ -216,8 +216,8 @@ const BankAccountForm = ({ destination, onChoose }) => {
 };
 BankAccountForm.propTypes = { destination: PropTypes.object.isRequired, onChoose: PropTypes.func.isRequired };
 
-const SwiftsendSearch = ({ destination, saved, onChoose }) => {
-  const [query, setQuery] = useState('');
+const SwiftsendSearch = ({ destination, saved, initialQuery = '', onChoose }) => {
+  const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState(null);
   const [error, setError] = useState(null);
   const [busyId, setBusyId] = useState(null);
@@ -272,6 +272,6 @@ const SwiftsendSearch = ({ destination, saved, onChoose }) => {
     </div>
   );
 };
-SwiftsendSearch.propTypes = { destination: PropTypes.object.isRequired, saved: PropTypes.array.isRequired, onChoose: PropTypes.func.isRequired };
+SwiftsendSearch.propTypes = { destination: PropTypes.object.isRequired, saved: PropTypes.array.isRequired, initialQuery: PropTypes.string, onChoose: PropTypes.func.isRequired };
 
 export default RecipientStep;

@@ -33,3 +33,18 @@
 }
 @layer utilities{.glass-nav{@apply border-b backdrop-blur-xl;background:color-mix(in srgb,var(--surface) 90%,transparent);border-color:var(--border)}.hero-grid{background-image:radial-gradient(rgba(30,25,10,.08) 1px,transparent 1px);background-size:22px 22px}.dark .hero-grid{background-image:radial-gradient(rgba(245,220,160,.1) 1px,transparent 1px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@keyframes ss-landed{from{r:7;opacity:.9}to{r:22;opacity:0}}
+.ss-landed{animation:ss-landed .9s ease-out both}
+@media (prefers-reduced-motion:reduce){.ss-landed{animation:none;opacity:0}}
+@keyframes ss-hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.ss-hover{animation:ss-hover 1.6s ease-in-out infinite}
+@keyframes ss-pulse{0%{box-shadow:0 0 0 0 rgba(228,182,56,.55)}100%{box-shadow:0 0 0 10px rgba(228,182,56,0)}}
+.ss-pulse{animation:ss-pulse 1.4s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.ss-hover,.ss-pulse{animation:none}}
+@keyframes ss-buzz{0%,8%,16%,100%{transform:rotate(0)}4%{transform:rotate(-4deg)}12%{transform:rotate(4deg)}}
+.ss-phone{animation:ss-buzz 3.6s ease-in-out infinite}
+@keyframes ss-prompt{0%,10%{opacity:0;transform:translateY(8px) scale(.96)}20%,100%{opacity:1;transform:none}}
+.ss-prompt{animation:ss-prompt 3.6s ease-out infinite}
+@keyframes ss-pin{0%,20%{opacity:.15}30%,100%{opacity:1}}
+.ss-pin{opacity:.15;animation:ss-pin 3.6s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){.ss-phone,.ss-prompt,.ss-pin{animation:none;opacity:1}}

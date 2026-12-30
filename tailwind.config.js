@@ -3,6 +3,8 @@ export default {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
   theme: {
     extend: {
+      // Tailwind 3.3 has no spacing sizes for min-height; 3.4 adds them.
+      minHeight: { 9: '2.25rem', 10: '2.5rem', 11: '2.75rem', 12: '3rem', 14: '3.5rem' },
       colors: {
         // Stellar-inspired brand thematics
         stellar: {

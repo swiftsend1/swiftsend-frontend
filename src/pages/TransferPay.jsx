@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { FlaskConical, LoaderCircle } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
+import PhonePrompt from '../components/PhonePrompt';
 import { BackLink, Button, Card, Choice, ErrorBox, Field, Loading, Notice } from '../components/ui';
 import { countryOfCurrency } from '../data/countries';
 import { errorMessage } from '../lib/api';
@@ -165,6 +166,12 @@ const Awaiting = ({ transfer, onUpdate }) => {
         <LoaderCircle size={20} className="mt-0.5 shrink-0 animate-spin" style={{ color: 'var(--accent-strong)' }} />
         <p className="text-sm font-semibold">{(payment.nextAction && ((testMode && TEST_NEXT_ACTION[payment.nextAction]) || NEXT_ACTION[payment.nextAction])) ?? 'Waiting for your payment…'}</p>
       </div>
+      {payment.nextAction === 'ENTER_PIN' && (
+        <PhonePrompt
+          amount={money(transfer.sourceCurrency, payment.amountDue ?? transfer.totalAmount)}
+          caption={testMode ? 'With real payments, this pops up on your phone.' : 'Look for this on your phone, then enter your PIN.'}
+        />
+      )}
       {(message || details.length > 0) && (
         <div className="space-y-2 rounded-2xl border p-4 text-sm" style={{ borderColor: 'var(--border)' }}>
           <b>How to pay</b>

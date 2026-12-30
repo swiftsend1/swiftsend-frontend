@@ -12,6 +12,8 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
+import AppPreview from '../components/AppPreview';
+import NetworkGraphic from '../components/NetworkGraphic';
 import PlaneCalculator from '../components/PlaneCalculator';
 import { Flag } from '../components/ui';
 import { countryOf } from '../data/countries';
@@ -31,22 +33,46 @@ const Home = () => {
         </div>
         <div className="relative z-10 mx-auto max-w-[1320px]">
           <div className="grid min-w-0 items-center gap-8 lg:grid-cols-[.9fr_1.1fr] lg:gap-16">
-            <div className="hidden min-w-0 max-w-xl lg:block">
+            <div className="min-w-0 max-w-xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#deded8] bg-white/90 px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-[#74746e] shadow-sm backdrop-blur">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#c59620]" /> SwiftSend
               </span>
-              <h1 className="mt-6 text-[clamp(2.8rem,11vw,5rem)] font-black leading-[.92] tracking-[-.07em] text-[#161616]">Send and receive money <span className="text-[#b28214]">seamlessly.</span></h1>
-              <p className="mt-5 max-w-sm text-base leading-7 text-[#6f6f68] sm:text-lg">Send money between Kenya, Tanzania, Uganda and Nigeria at today’s rate, with the fee shown before you pay.</p>
+              <h1 className="mt-6 text-[clamp(2.8rem,11vw,5rem)] font-black leading-[.92] tracking-[-.07em] text-[#161616]">Move money <span className="text-[#b28214]">beyond borders.</span></h1>
+              <p className="mt-5 max-w-md text-base leading-7 text-[#6f6f68] sm:text-lg">Connected financial infrastructure for moving, converting and managing money across borders.</p>
               <div className="mt-7 grid w-full gap-3 sm:flex sm:w-auto">
-                <Link to="/send" className="relative inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#161616] px-5 py-3.5 text-sm font-black text-white shadow-xl shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#302f2b] sm:w-auto"><span>Send money</span><ArrowUpRight size={16} className="text-[#e3bb49]" /></Link>
-                <Link to="/register" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[#d8d8d2] bg-white/90 px-5 py-3.5 text-sm font-black text-[#161616] backdrop-blur transition hover:-translate-y-0.5 hover:bg-white sm:w-auto">Get started <ArrowRight size={16} /></Link>
+                <Link to="/register" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#161616] px-6 py-3.5 text-sm font-black text-white shadow-xl shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#302f2b] sm:w-auto">Get Started <ArrowUpRight size={16} className="text-[#e3bb49]" /></Link>
+                <Link to="/solutions" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[#d8d8d2] bg-white/90 px-6 py-3.5 text-sm font-black text-[#161616] backdrop-blur transition hover:-translate-y-0.5 hover:bg-white sm:w-auto">Our Solutions <ArrowRight size={16} /></Link>
               </div>
+              <Link to="/demo" className="mt-4 inline-flex items-center gap-1.5 text-sm font-black text-[#8a6410] underline-offset-4 hover:underline">Or try the interactive demo, no sign-up needed <ArrowRight size={15} /></Link>
               <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-bold text-[#888881]"><span className="inline-flex items-center gap-2"><span className="grid h-5 w-5 place-items-center rounded-full bg-[#e7f1e6] text-[#498b50]"><Check size={12} /></span>Transparent fees</span><span className="inline-flex items-center gap-2"><span className="grid h-5 w-5 place-items-center rounded-full bg-[#e7f1e6] text-[#498b50]"><Check size={12} /></span>Trackable transfers</span></div>
             </div>
-            <div className="mt-2 sm:mt-8 lg:mt-0"><PlaneCalculator /></div>
+            <div className="mt-6 lg:mt-0"><AppPreview /></div>
           </div>
           <HeroCTAGrid />
           <HeroRatesTicker />
+        </div>
+      </section>
+
+      <section className="px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <div className="mx-auto grid max-w-[1320px] items-center gap-10 lg:grid-cols-[.8fr_1.2fr]">
+          <div>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-[#b28214]">Connected networks</p>
+            <h2 className="mt-2 text-3xl font-black tracking-[-.055em] sm:text-5xl">Fiat, stablecoins and mobile money, working as one.</h2>
+            <p className="mt-4 max-w-md text-base leading-7 text-[#6f6f68]">SwiftSend links the payment networks people already use, so money can come in one way and go out another: from M-Pesa to a Nigerian bank, or from USDT to Ugandan shillings.</p>
+            <Link to="/how-it-works" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#161616] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#302f2b]">How it works <ArrowRight size={15} /></Link>
+          </div>
+          <div className="rounded-[1.75rem] border border-[#dfdfda] bg-white p-3 sm:p-6"><NetworkGraphic /></div>
+        </div>
+      </section>
+
+      <section className="bg-[#161616] px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <div className="mx-auto grid max-w-[1320px] items-center gap-10 lg:grid-cols-2">
+          <div className="text-white">
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-[#e3bb49]">Today’s rates</p>
+            <h2 className="mt-2 text-3xl font-black tracking-[-.055em] sm:text-5xl">See what your money becomes.</h2>
+            <p className="mt-4 max-w-md text-base leading-7 text-white/60">Type an amount and watch it land. The fee is shown up front, and the rate locks when you send.</p>
+          </div>
+          <PlaneCalculator />
         </div>
       </section>
 
@@ -102,8 +128,8 @@ const Home = () => {
 
 const HeroCTAGrid = () => {
   const actions = [
-    { icon: <ArrowDownLeft size={15} />, label: 'Receive money', to: '/receive' },
-    { icon: <Wallet size={15} />, label: 'Wallet', to: '/wallet' },
+    { icon: <Wallet size={15} />, label: 'Try the demo', to: '/demo' },
+    { icon: <ArrowDownLeft size={15} />, label: 'How it works', to: '/how-it-works' },
     { icon: <Globe2 size={15} />, label: 'Exchange rates', to: '/rates' },
   ];
   return (

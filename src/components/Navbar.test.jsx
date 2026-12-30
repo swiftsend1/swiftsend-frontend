@@ -24,8 +24,9 @@ describe('Navbar', () => {
   it('shows the public pages and sign up to visitors', () => {
     mockApi();
     renderNavbar();
-    expect(screen.getByText('Exchange rates')).toBeInTheDocument();
-    expect(screen.getByText('Help')).toBeInTheDocument();
+    for (const page of ['Solutions', 'How it works', 'Demo', 'Partners', 'About']) {
+      expect(screen.getAllByText(page).length).toBeGreaterThan(0);
+    }
     expect(screen.getByText('Sign up')).toBeInTheDocument();
     expect(screen.queryByText('Waitlist')).not.toBeInTheDocument();
   });

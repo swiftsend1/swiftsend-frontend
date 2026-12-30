@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, ChevronsUpDown, CreditCard, Eye, EyeOff, WalletCards } from 'lucide-react';
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, BadgeCheck, ChevronsUpDown, CreditCard, Eye, EyeOff, Repeat, WalletCards } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import ActivityList from '../components/ActivityList';
 import QuickConvert from '../components/QuickConvert';
@@ -8,13 +8,16 @@ import { Card, ErrorBox, Flag, Loading } from '../components/ui';
 import { countryOf } from '../data/countries';
 import { activityItems } from '../lib/activity';
 import { firstName } from '../lib/format';
-import { money } from '../lib/money';
+import { formatMinor, money } from '../lib/money';
+import { STABLECOINS } from '../data/stablecoins';
+import { useSwapDemo } from '../state/SwapDemo';
 import { useResource } from '../lib/useResource';
 import { listReceived, listTransfers } from '../services/swiftsend';
 
 const actions = [
   { to: '/send', label: 'Send', icon: ArrowUpRight },
   { to: '/receive', label: 'Receive', icon: ArrowDownLeft },
+  { to: '/wallet/swap', label: 'Swap', icon: Repeat },
   { to: '/history?tab=received', label: 'Withdraw', icon: WalletCards },
   { to: '/linked-accounts', label: 'Linked', icon: CreditCard },
 ];
@@ -23,6 +26,7 @@ const actions = [
 const Dashboard = () => {
   const navigate = useNavigate();
   const { user, catalog } = useAuth();
+  const demo = useSwapDemo();
   const received = useResource(() => listReceived());
   const sent = useResource(() => listTransfers());
   const [hidden, setHidden] = useState(false);
@@ -66,7 +70,7 @@ const Dashboard = () => {
             </button>
           </section>
 
-          <nav className="grid grid-cols-4 gap-2 sm:gap-3" aria-label="Quick actions">
+          <nav className="grid grid-cols-5 gap-1.5 sm:gap-3" aria-label="Quick actions">
             {actions.map(({ to, label, icon: Icon }) => (
               <Link key={label} to={to} className="ss-press ss-surface flex flex-col items-center gap-2 rounded-2xl px-1 py-3.5 text-xs font-bold">
                 <span className="grid h-11 w-11 place-items-center rounded-xl" style={{ background: 'var(--accent-soft)', color: 'var(--accent-strong)' }}><Icon size={19} /></span>
@@ -90,14 +94,42 @@ const Dashboard = () => {
           </Card>
         </div>
 
-        <Card>
-          <h3 className="mb-4 text-base font-extrabold">Check a rate</h3>
-          {catalog ? (
-            <QuickConvert from={from} corridors={corridors} onSend={(to, amount) => navigate(`/send?to=${to}&amount=${amount}`)} />
-          ) : (
-            <Loading label="Loading rates…" />
-          )}
-        </Card>
+        <div className="space-y-6">
+          <Card>
+            <h3 className="mb-4 text-base font-extrabold">Check a rate</h3>
+            {catalog ? (
+              <QuickConvert from={from} corridors={corridors} onSend={(to, amount) => navigate(`/send?to=${to}&amount=${amount}`)} />
+            ) : (
+              <Loading label="Loading rates…" />
+            )}
+          </Card>
+
+          <Card>
+            <div className="mb-3 flex items-center gap-2">
+              <h3 className="text-base font-extrabold">Stablecoins</h3>
+              <span className="rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ background: 'var(--accent-soft)', color: 'var(--accent-strong)' }}>Demo</span>
+            </div>
+            <ul className="space-y-2">
+              {STABLECOINS.map((c) => (
+                <li key={c.code} className="flex items-center gap-3">
+                  <span className="grid h-8 w-8 place-items-center rounded-full text-sm font-black text-white" style={{ background: c.color }}>$</span>
+                  <span className="flex-1 text-sm font-bold">{c.code}</span>
+                  <b className="text-sm tabular-nums">{hidden ? '••••' : formatMinor(demo.coins[c.code])}</b>
+                </li>
+              ))}
+            </ul>
+            <Link to="/wallet/swap" className="mt-3 inline-flex items-center gap-1.5 text-sm font-black" style={{ color: 'var(--accent-strong)' }}>Swap to local currency <ArrowRight size={14} /></Link>
+          </Card>
+
+          <Card>
+            <h3 className="mb-3 text-base font-extrabold">Your account</h3>
+            <ul className="space-y-2.5 text-sm">
+              <li className="flex items-center justify-between gap-3"><span className="ss-copy">Email</span>{user.emailVerified ? <span className="flex items-center gap-1.5 font-bold text-emerald-600"><BadgeCheck size={15} /> Verified</span> : <span className="font-bold text-amber-600">Not verified</span>}</li>
+              <li className="flex items-center justify-between gap-3"><span className="ss-copy">Phone</span><span className="font-bold">{user.phone ? 'Added' : <Link to="/profile" style={{ color: 'var(--accent-strong)' }}>Add a number</Link>}</span></li>
+              <li className="flex items-center justify-between gap-3"><span className="ss-copy">Identity verification</span><span className="font-bold" style={{ color: 'var(--muted)' }}>Coming soon</span></li>
+            </ul>
+          </Card>
+        </div>
       </div>
     </div>
   );

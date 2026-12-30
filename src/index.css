@@ -48,3 +48,6 @@
 @keyframes ss-pin{0%,20%{opacity:.15}30%,100%{opacity:1}}
 .ss-pin{opacity:.15;animation:ss-pin 3.6s steps(1) infinite}
 @media (prefers-reduced-motion:reduce){.ss-phone,.ss-prompt,.ss-pin{animation:none;opacity:1}}
+@keyframes ss-flow{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}
+.ss-flow{animation:ss-flow 2.6s linear infinite}
+@media (prefers-reduced-motion:reduce){.ss-flow{animation:none;stroke-dasharray:none;opacity:.5}}

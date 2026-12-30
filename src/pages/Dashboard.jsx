@@ -56,12 +56,11 @@ const Dashboard = () => {
         <div className="space-y-6">
           <section className="ss-enter overflow-hidden rounded-[26px] p-5 text-white sm:p-7" style={{ background: 'linear-gradient(125deg,#171717,#29251a 68%,#5b4618)' }}>
             <div className="flex items-start justify-between gap-4">
-              <p className="text-lg font-black" style={{ color: '#e4b638' }}>SwiftSend</p>
+              <p className="pt-1 text-xs font-semibold text-white/60">Waiting for you to withdraw</p>
               <button type="button" onClick={() => setHidden((v) => !v)} className="ss-press grid h-10 w-10 place-items-center rounded-xl border border-white/15 bg-white/10" aria-label={hidden ? 'Show amount' : 'Hide amount'}>{hidden ? <EyeOff size={17} /> : <Eye size={17} />}</button>
             </div>
-            <p className="mt-4 text-xs font-semibold text-white/60">Waiting for you to withdraw</p>
-            <p className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">{hidden ? '••••••' : money(currency, totals.get(currency) ?? 0)}</p>
-            <button type="button" onClick={() => setCurrencyIndex((i) => i + 1)} disabled={currencies.length < 2} className="mt-5 flex w-full items-center justify-between border-t border-white/15 pt-4 text-left text-xs font-bold" style={{ color: '#e4b638' }}>
+            <p className="-mt-2 text-3xl font-black tracking-tight sm:text-4xl">{hidden ? '••••••' : money(currency, totals.get(currency) ?? 0)}</p>
+            <button type="button" onClick={() => setCurrencyIndex((i) => i + 1)} disabled={currencies.length < 2} className="mt-4 flex w-full items-center justify-between border-t border-white/15 pt-3.5 text-left text-xs font-bold" style={{ color: '#e4b638' }}>
               <span>● {currency} · {waiting === 1 ? '1 transfer' : `${waiting} transfers`}</span>
               {currencies.length > 1 && <ChevronsUpDown size={16} aria-label="Change currency" />}
             </button>
@@ -82,7 +81,12 @@ const Dashboard = () => {
               <Link to="/history" className="ss-copy inline-flex items-center gap-1 text-xs font-bold underline underline-offset-4">View all <ArrowRight size={13} /></Link>
             </div>
             <ErrorBox>{sent.error || received.error}</ErrorBox>
-            {loading ? <Loading /> : <ActivityList items={activity} hidden={hidden} empty="No activity yet. Send money and it shows up here." />}
+            {loading ? <Loading /> : <ActivityList items={activity} hidden={hidden} empty={(
+              <span className="flex flex-col items-center gap-3">
+                No activity yet. Money you send and receive shows up here.
+                <Link to="/send" className="ss-primary ss-press min-h-11 px-5 text-sm">Send money <ArrowRight size={15} /></Link>
+              </span>
+            )} />}
           </Card>
         </div>
 

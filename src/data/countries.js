@@ -1,6 +1,6 @@
 /** The countries SwiftSend works in. Matches the API's catalog. */
 export const COUNTRIES = {
-  KE: { code: 'KE', name: 'Kenya', currency: 'KES', currencyLabel: 'Ksh', flag: '/flags/ke.png', dialCode: '254', phoneExample: '+254712345678' },
+  KE: { code: 'KE', name: 'Kenya', currency: 'KES', currencyLabel: 'Ksh', flag: '/flags/ke.svg', dialCode: '254', phoneExample: '+254712345678' },
   TZ: { code: 'TZ', name: 'Tanzania', currency: 'TZS', currencyLabel: 'TSh', flag: '/flags/tz.svg', dialCode: '255', phoneExample: '+255712345678' },
   UG: { code: 'UG', name: 'Uganda', currency: 'UGX', currencyLabel: 'USh', flag: '/flags/ug.svg', dialCode: '256', phoneExample: '+256712345678' },
   NG: { code: 'NG', name: 'Nigeria', currency: 'NGN', currencyLabel: '₦', flag: '/flags/ng.svg', dialCode: '234', phoneExample: '+2348012345678' },

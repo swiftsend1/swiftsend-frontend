@@ -125,7 +125,7 @@ const SendMoney = () => {
         {step === 'recipient' && (
           <>
             <h3 className="text-lg font-black">Who in {destination.name} gets {quote ? money(destination.currency, quote.targetAmount) : 'the money'}?</h3>
-            <RecipientStep destination={destination} quote={quote} onChoose={(r) => { setRecipient(r); setStep('reason'); }} />
+            <RecipientStep destination={destination} quote={quote} handle={params.get('handle')} onChoose={(r) => { setRecipient(r); setStep('reason'); }} />
           </>
         )}
 

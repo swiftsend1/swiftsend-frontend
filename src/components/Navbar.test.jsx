@@ -1,48 +1,41 @@
-import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-import Navbar from "./Navbar";
-import { AuthProvider } from "../auth/AuthContext";
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import Navbar from './Navbar';
+import { AuthProvider, TOKEN_STORAGE_KEY } from '../auth/AuthContext';
+import { setAuthToken } from '../lib/api';
+import { mockApi, USER } from '../test/mockApi';
 
-const renderNavbar = () =>
+afterEach(() => {
+  setAuthToken(null);
+  vi.unstubAllGlobals();
+});
+
+const renderNavbar = (path = '/rates') =>
   render(
-    <AuthProvider>
-      <MemoryRouter initialEntries={["/"]}>
+    <MemoryRouter initialEntries={[path]}>
+      <AuthProvider>
         <Navbar />
-      </MemoryRouter>
-    </AuthProvider>,
+      </AuthProvider>
+    </MemoryRouter>,
   );
 
-describe("Navbar", () => {
-  beforeEach(() => {
-    sessionStorage.clear();
+describe('Navbar', () => {
+  it('shows the public pages and sign up to visitors', () => {
+    mockApi();
+    renderNavbar();
+    expect(screen.getByText('Exchange rates')).toBeInTheDocument();
+    expect(screen.getByText('Help')).toBeInTheDocument();
+    expect(screen.getByText('Sign up')).toBeInTheDocument();
+    expect(screen.queryByText('Waitlist')).not.toBeInTheDocument();
   });
 
-  it("shows public navigation for unauthenticated visitors", () => {
+  it('shows home and log out once signed in', async () => {
+    sessionStorage.setItem(TOKEN_STORAGE_KEY, 'token');
+    mockApi({ 'GET /api/me': { body: { user: USER } } });
     renderNavbar();
-    expect(screen.getByText("Send money")).toBeInTheDocument();
-    expect(screen.getByText("Receive money")).toBeInTheDocument();
-    expect(screen.getByText("Exchange rates")).toBeInTheDocument();
-    expect(screen.getByText("Sign up")).toBeInTheDocument();
-  });
-
-  it("shows only home and logout controls for authenticated users", () => {
-    sessionStorage.setItem(
-      "swiftsend.session",
-      JSON.stringify({
-        authenticated: true,
-        accessToken: "access-token",
-        refreshToken: "refresh-token",
-        user: { email: "ada@example.com", name: "Ada Lovelace" },
-        roles: ["individual"],
-      }),
-    );
-
-    renderNavbar();
-    expect(screen.getByRole("link", { name: "Go to home" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
-    expect(screen.queryByText("Ada Lovelace")).not.toBeInTheDocument();
-    expect(screen.queryByText("Overview")).not.toBeInTheDocument();
-    expect(screen.queryByText("Wallet")).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /log out/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /go to home/i })).toHaveAttribute('href', '/dashboard');
+    expect(screen.queryByText('Sign up')).not.toBeInTheDocument();
   });
 });

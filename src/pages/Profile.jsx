@@ -1,64 +1,147 @@
-import { ArrowRight, Calendar, CheckCircle2, LockKeyhole, Mail, MapPin, Phone, ShieldCheck, UserRound } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
+import { Button, Card, ErrorBox, Field, Flag, Notice } from '../components/ui';
+import { countryOf } from '../data/countries';
+import { ApiError, errorMessage } from '../lib/api';
+import { formatDate, localExample, toInternational } from '../lib/format';
+import * as auth from '../services/auth';
 
-const initials = (name) => {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : (parts[0] || 'U').slice(0, 2).toUpperCase();
-};
-
-export default function Profile() {
+/** Personal details (name, username, phone) and security (password, other devices). */
+const Profile = () => {
   const { user } = useAuth();
-  const name = user?.name || user?.full_name || user?.first_name || user?.email?.split('@')[0] || 'SwiftSend User';
-  const email = user?.email || 'Not provided';
-  const phone = user?.phone || user?.phone_number || user?.profile?.phone || 'Not provided';
-  const country = user?.country || user?.profile?.country || 'Not provided';
-  const username = user?.username || user?.email?.split('@')[0] || 'Not provided';
-  const joined = user?.date_joined ? new Date(user.date_joined).toLocaleDateString('en', { month: 'long', year: 'numeric' }) : 'Not available';
-  const details = [
-    { label: 'Full name', value: name, icon: UserRound, complete: Boolean(user?.name || user?.full_name || user?.first_name) },
-    { label: 'Email address', value: email, icon: Mail, complete: email !== 'Not provided' },
-    { label: 'Phone number', value: phone, icon: Phone, complete: phone !== 'Not provided' },
-    { label: 'Country', value: country, icon: MapPin, complete: country !== 'Not provided' },
-    { label: 'Username', value: username, icon: UserRound, complete: username !== 'Not provided' },
-    { label: 'Member since', value: joined, icon: Calendar, complete: joined !== 'Not available' },
-  ];
-  const completedDetails = details.filter((detail) => detail.complete).length;
-  const completion = Math.round((completedDetails / details.length) * 100);
-
+  const country = countryOf(user.countryCode);
   return (
-    <div className="mx-auto max-w-5xl space-y-5 sm:space-y-7">
-      <header>
-        <p className="text-[10px] font-extrabold uppercase tracking-[.18em]" style={{ color: 'var(--accent-strong)' }}>Account</p>
-        <div className="mt-2 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div><h2 className="ss-title text-2xl font-black sm:text-3xl">Your profile</h2><p className="ss-copy mt-1 text-sm">Manage the details and security of your SwiftSend account.</p></div>
-          <Link to="/help" className="inline-flex w-fit items-center gap-1.5 text-xs font-bold text-[var(--accent-strong)] hover:underline">Need to update something? <ArrowRight size={14} /></Link>
+    <div className="mx-auto max-w-3xl space-y-6">
+      <Card className="flex flex-wrap items-center gap-4">
+        <span className="grid h-14 w-14 place-items-center rounded-full text-xl font-black" style={{ background: 'var(--accent-soft)', color: 'var(--accent-strong)' }}>{user.name.charAt(0).toUpperCase()}</span>
+        <div className="min-w-0 flex-1">
+          <b className="block truncate text-lg">{user.name}</b>
+          <span className="ss-copy block truncate text-sm">{user.email}</span>
         </div>
-      </header>
-
-      <section className="overflow-hidden rounded-[26px] border" style={{ borderColor: 'var(--border)', background: 'linear-gradient(120deg,var(--accent-soft),var(--surface))' }}>
-        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-          <div className="flex min-w-0 items-center gap-4">
-            <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full border-4 text-2xl font-black shadow-sm" style={{ background: 'var(--accent)', color: '#17140c', borderColor: 'var(--surface)' }}>{initials(name)}</span>
-            <div className="min-w-0"><h3 className="truncate text-xl font-black">{name}</h3><p className="ss-copy mt-1 truncate text-sm">{email}</p><span className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-extrabold" style={{ background: 'var(--surface)', color: 'var(--accent-strong)' }}><ShieldCheck size={13} /> Personal account</span></div>
-          </div>
-          <div className="w-full rounded-2xl border p-4 sm:max-w-[230px]" style={{ borderColor: 'color-mix(in srgb, var(--accent) 24%, var(--border))', background: 'color-mix(in srgb, var(--surface) 70%, transparent)' }}>
-            <div className="flex items-center justify-between gap-3"><span className="text-xs font-bold">Profile completeness</span><span className="text-sm font-black" style={{ color: 'var(--accent-strong)' }}>{completion}%</span></div>
-            <div className="mt-3 h-2 overflow-hidden rounded-full" style={{ background: 'var(--surface-muted)' }}><div className="h-full rounded-full transition-all" style={{ width: `${completion}%`, background: 'var(--accent)' }} /></div>
-            <p className="ss-copy mt-2 text-[11px]">Keep your details current for smoother transfers.</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="ss-surface overflow-hidden rounded-[24px]">
-        <div className="border-b px-5 py-4 sm:px-6" style={{ borderColor: 'var(--border)' }}><h3 className="ss-title text-lg font-black">Personal details</h3><p className="ss-copy mt-1 text-xs">Information associated with your account.</p></div>
-        <div className="grid gap-3 p-4 sm:grid-cols-2 sm:p-6">{details.map(({ label, value, icon: Icon, complete }) => <div key={label} className="flex items-start gap-3 rounded-xl p-4" style={{ background: 'var(--surface-muted)' }}><span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg" style={{ background: 'var(--surface)', color: 'var(--accent-strong)' }}><Icon size={17} /></span><div className="min-w-0 flex-1"><p className="ss-copy text-[10px] font-bold uppercase tracking-wider">{label}</p><p className="mt-1 break-words text-sm font-bold">{value}</p></div>{complete && <CheckCircle2 size={16} className="mt-1 shrink-0" style={{ color: 'var(--accent-strong)' }} aria-label={`${label} is available`} />}</div>)}</div>
-      </section>
-
-      <section className="grid gap-3 sm:grid-cols-2">
-        <div className="flex items-start gap-3 rounded-2xl border p-4" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ background: 'var(--accent-soft)', color: 'var(--accent-strong)' }}><LockKeyhole size={18} /></span><div><p className="text-sm font-extrabold">Secure account session</p><p className="ss-copy mt-1 text-xs leading-5">Your account session is protected. Sign out whenever you use a shared device.</p></div></div>
-        <div className="flex items-start gap-3 rounded-2xl border p-4" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ background: 'var(--accent-soft)', color: 'var(--accent-strong)' }}><ShieldCheck size={18} /></span><div><p className="text-sm font-extrabold">Need a correction?</p><p className="ss-copy mt-1 text-xs leading-5">Contact support if any profile detail needs to be updated or verified.</p><Link to="/help" className="mt-2 inline-flex items-center gap-1 text-xs font-black" style={{ color: 'var(--accent-strong)' }}>Open help <ArrowRight size={13} /></Link></div></div>
-      </section>
+        <span className="ss-copy flex items-center gap-2 text-xs"><Flag country={country} size={18} />{country.name} · member since {formatDate(user.createdAt)}</span>
+      </Card>
+      <PersonalDetails />
+      <Security />
     </div>
   );
-}
+};
+
+const PersonalDetails = () => {
+  const { user, refreshUser } = useAuth();
+  const country = countryOf(user.countryCode);
+  const saved = { name: user.name, handle: user.handle, phone: user.phone ?? '' };
+  const [form, setForm] = useState(saved);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [issues, setIssues] = useState({});
+  const [done, setDone] = useState(false);
+
+  const set = (key) => (e) => { setForm((f) => ({ ...f, [key]: e.target.value })); setDone(false); };
+  const changes = {};
+  if (form.name.trim() !== saved.name) changes.name = form.name.trim();
+  if (form.handle.trim().toLowerCase() !== saved.handle) changes.handle = form.handle.trim().toLowerCase();
+  const phone = toInternational(form.phone, country);
+  if (phone !== saved.phone) changes.phone = phone || null;
+  const changed = Object.keys(changes).length > 0;
+
+  const save = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    setIssues({});
+    try {
+      await auth.updateMe(changes);
+      await refreshUser();
+      setForm((f) => ({ ...f, name: f.name.trim(), handle: f.handle.trim().toLowerCase(), phone }));
+      setDone(true);
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'handle_taken') setIssues({ handle: e.message });
+      else if (e instanceof ApiError && e.issues.length > 0) setIssues({ name: e.issue('name'), handle: e.issue('handle'), phone: e.issue('phone') });
+      else setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card>
+      <h3 className="mb-4 text-base font-extrabold">Personal information</h3>
+      <form onSubmit={save} className="space-y-4">
+        <Field id="profile-name" label="Full name" autoComplete="name" value={form.name} onChange={set('name')} error={issues.name} />
+        <Field id="profile-handle" label="Username" value={form.handle} onChange={set('handle')} error={issues.handle} hint="People find you by this to send you money." />
+        <Field id="profile-phone" label="Phone number" type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder={localExample(country)} error={issues.phone} />
+        <Field id="profile-email" label="Email" value={user.email} readOnly disabled hint="Contact support to change your email." />
+        <ErrorBox>{error}</ErrorBox>
+        {done && <Notice tone="good">Saved.</Notice>}
+        <Button type="submit" busy={busy} disabled={!changed}>Save changes</Button>
+      </form>
+    </Card>
+  );
+};
+
+const Security = () => {
+  const { startSession } = useAuth();
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [signOutOthers, setSignOutOthers] = useState(true);
+  const [busy, setBusy] = useState(null);
+  const [error, setError] = useState(null);
+  const [notice, setNotice] = useState(null);
+
+  const change = async (event) => {
+    event.preventDefault();
+    setBusy('password');
+    setError(null);
+    setNotice(null);
+    try {
+      const token = await auth.changePassword(current, next, signOutOthers);
+      if (token) await startSession(token);
+      setCurrent('');
+      setNext('');
+      setNotice(signOutOthers ? 'Password changed. Your other devices were signed out.' : 'Password changed.');
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const signOutDevices = async () => {
+    setBusy('devices');
+    setError(null);
+    setNotice(null);
+    try {
+      await auth.signOutOtherDevices();
+      setNotice('Every other device was signed out. You’re still signed in here.');
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <Card className="space-y-5">
+      <h3 className="text-base font-extrabold">Security</h3>
+      <form onSubmit={change} className="space-y-4">
+        <Field id="security-current" label="Current password" type="password" autoComplete="current-password" required value={current} onChange={(e) => setCurrent(e.target.value)} />
+        <Field id="security-new" label="New password" type="password" autoComplete="new-password" minLength={8} required value={next} onChange={(e) => setNext(e.target.value)} hint="At least 8 characters." />
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" checked={signOutOthers} onChange={(e) => setSignOutOthers(e.target.checked)} className="h-4 w-4 accent-[#e4b638]" /> Sign out my other devices
+        </label>
+        <Button type="submit" busy={busy === 'password'} disabled={!current || next.length < 8}>Change password</Button>
+      </form>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5" style={{ borderColor: 'var(--border)' }}>
+        <div>
+          <b className="block text-sm">Signed in somewhere else?</b>
+          <span className="ss-copy text-xs">Sign out of SwiftSend on every other phone and browser.</span>
+        </div>
+        <Button variant="secondary" busy={busy === 'devices'} onClick={signOutDevices}>Sign out other devices</Button>
+      </div>
+      <ErrorBox>{error}</ErrorBox>
+      {notice && <Notice tone="good">{notice}</Notice>}
+    </Card>
+  );
+};
+
+export default Profile;

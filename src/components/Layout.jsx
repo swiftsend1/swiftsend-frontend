@@ -6,9 +6,9 @@ const Layout = () => {
   const location = useLocation();
   const path = location.pathname;
   const isLanding = path === '/';
-  const appPaths = ['/dashboard', '/send', '/receive', '/wallet', '/history', '/track', '/withdraw', '/profile', '/anchor-demo', '/admin'];
+  const appPaths = ['/dashboard', '/send', '/receive', '/wallet', '/history', '/recipients', '/transfers', '/received', '/linked-accounts', '/profile'];
   const inAppShell = appPaths.some((p) => path === p || path.startsWith(`${p}/`));
-  const isAuthPage = path === '/login' || path === '/register';
+  const isAuthPage = ['/login', '/register', '/verify', '/forgot-password'].includes(path);
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">

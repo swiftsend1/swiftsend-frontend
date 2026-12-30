@@ -9,7 +9,7 @@ const Navbar = () => {
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const isLanding = location.pathname === '/';
-  const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
+  const isAuthPage = ['/login', '/register', '/verify', '/forgot-password'].includes(location.pathname);
 
   useEffect(() => { setOpen(false); }, [location.pathname]);
   useEffect(() => {
@@ -20,10 +20,8 @@ const Navbar = () => {
   }, [open]);
 
   const publicLinks = [
-    { to: '/send', label: 'Send money' },
-    { to: '/receive', label: 'Receive money' },
     { to: '/rates', label: 'Exchange rates' },
-    { to: '/waitlist', label: 'Waitlist' },
+    { to: '/help', label: 'Help' },
   ];
 
   return (

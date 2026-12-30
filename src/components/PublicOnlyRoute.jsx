@@ -1,8 +1,9 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { Loading } from './ui';
 
 const PublicOnlyRoute = () => {
-  const { isAuthenticated } = useAuth();
+  const { status } = useAuth();
   const location = useLocation();
   const from = location.state?.from;
   const fromPath = from?.pathname;
@@ -10,7 +11,8 @@ const PublicOnlyRoute = () => {
     ? `${fromPath}${from?.search || ''}${from?.hash || ''}`
     : '/dashboard';
 
-  return isAuthenticated ? <Navigate to={destination} replace /> : <Outlet />;
+  if (status === 'loading') return <Loading />;
+  return status === 'signedIn' ? <Navigate to={destination} replace /> : <Outlet />;
 };
 
 export default PublicOnlyRoute;

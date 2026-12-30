@@ -15,7 +15,7 @@ const Footer = () => {
             <span className="text-base font-black tracking-[-0.04em] text-white">SwiftSend</span>
           </Link>
           <div className="flex items-center gap-5">
-            <Link to="/waitlist" className="text-xs font-bold text-white/60 transition hover:text-[#e3bb49]">Waitlist</Link>
+            <Link to="/rates" className="text-xs font-bold text-white/60 transition hover:text-[#e3bb49]">Exchange rates</Link>
             <Link to="/help" className="text-xs font-bold text-white/60 transition hover:text-[#e3bb49]">Help centre</Link>
           </div>
         </div>

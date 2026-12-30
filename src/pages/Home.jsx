@@ -79,7 +79,7 @@ const Home = () => {
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#e3bb49]">Transfer status</p>
             <h2 className="mt-3 max-w-sm text-3xl font-black leading-tight tracking-[-.055em] sm:text-4xl">Know where your money is.</h2>
             <p className="mt-4 max-w-xs text-sm leading-6 text-white/50">Every transfer has a clear next step.</p>
-            <Link to="/track" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-[#161616] transition hover:bg-[#f0eee7]">Track transfer <ArrowRight size={15} /></Link>
+            <Link to="/history" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-[#161616] transition hover:bg-[#f0eee7]">See your transfers <ArrowRight size={15} /></Link>
             <div className="mt-12 flex items-center gap-3 text-xs font-semibold text-white/50"><span className="grid h-8 w-8 place-items-center rounded-xl bg-white/10 text-[#e3bb49]"><Clock3 size={15} /></span> Live updates</div>
           </div>
 
@@ -181,7 +181,7 @@ const HeroPhoneMockup = () => {
               {[
                 { icon: <Send size={13} />, label: 'Send', to: '/send' },
                 { icon: <ArrowDownLeft size={13} />, label: 'Receive', to: '/receive' },
-                { icon: <Clock3 size={13} />, label: 'Track', to: '/track' },
+                { icon: <Clock3 size={13} />, label: 'Activity', to: '/history' },
                 { icon: <Wallet size={13} />, label: 'Wallet', to: '/wallet' },
               ].map((item) => (
                 <Link key={item.label} to={item.to} className="flex flex-col items-center gap-1 rounded-xl border border-[#2a261c] bg-black px-1 py-2.5 text-[#8a857d]">

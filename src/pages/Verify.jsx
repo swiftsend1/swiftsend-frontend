@@ -1,9 +1,69 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Mail, ShieldCheck } from 'lucide-react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowRight, LoaderCircle } from 'lucide-react';
+import { useAuth } from '../auth/AuthContext';
+import AuthFrame from '../components/AuthFrame';
+import { Field } from '../components/ui';
+import { errorMessage } from '../lib/api';
+import * as auth from '../services/auth';
 
-const Verify = () => { const [code, setCode] = useState(['', '', '', '', '', '']); const [complete, setComplete] = useState(false); const change = (value, index) => { if (!/^[0-9]?$/.test(value)) return; const next = [...code]; next[index] = value; setCode(next); if (value && index < 5) document.getElementById(`verify-${index + 1}`)?.focus(); };
-  return <div className="flex min-h-[calc(100vh-76px)] items-center justify-center bg-[#f7f9fc] px-5 py-12"><div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 text-center shadow-sm sm:p-9"><span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#e6faf2] text-[#087869]">{complete ? <CheckCircle2 size={27} /> : <Mail size={25} />}</span>{complete ? <><h1 className="mt-6 text-2xl font-bold tracking-[-.04em] text-slate-900">You’re all verified</h1><p className="mt-3 leading-6 text-slate-600">Your account is ready. You can now send and receive money with SwiftSend.</p><Link to="/dashboard" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#0f766e] px-5 py-3 text-sm font-semibold text-white">Go to dashboard <ArrowRight size={17} /></Link></> : <><h1 className="mt-6 text-2xl font-bold tracking-[-.04em] text-slate-900">Check your email</h1><p className="mt-3 leading-6 text-slate-600">We sent a 6-digit verification code to <strong className="font-semibold text-slate-800">david@example.com</strong>.</p><div className="mt-7 flex justify-center gap-2">{code.map((digit, index) => <input key={index} id={`verify-${index}`} value={digit} onChange={(e) => change(e.target.value, index)} onKeyDown={(e) => { if (e.key === 'Backspace' && !digit && index > 0) document.getElementById(`verify-${index - 1}`)?.focus(); }} maxLength="1" inputMode="numeric" className="h-12 w-10 rounded-lg border border-slate-200 text-center text-lg font-bold outline-none focus:border-[#39b697] focus:ring-4 focus:ring-[#e1f7ef] sm:w-11" />)}</div><button onClick={() => setComplete(code.every(Boolean))} disabled={!code.every(Boolean)} className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0f766e] py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45">Verify email <ArrowRight size={17} /></button><button className="mt-5 text-sm font-semibold text-[#087869]">Resend code</button><p className="mt-7 flex items-center justify-center gap-1.5 text-xs text-slate-400"><ShieldCheck size={15} /> Your information is always protected.</p></>}</div></div>;
+/** Enter the code emailed after signing up; a correct code signs you in. */
+const Verify = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { startSession } = useAuth();
+  const email = location.state?.email;
+  const [code, setCode] = useState('');
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  if (!email) return <Navigate to="/login" replace />;
+
+  const verify = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await startSession(await auth.verifyEmail(email, code.trim()));
+      navigate('/dashboard', { replace: true });
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resend = async () => {
+    setError('');
+    try {
+      await auth.sendCode(email, 'email-verification');
+      setNotice('We sent a new code.');
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  };
+
+  return (
+    <AuthFrame
+      headingId="verify-heading"
+      eyebrow="One more step"
+      title="Check your email"
+      subtitle={<>We sent a 6-digit code to <b className="text-[var(--text)]">{email}</b>.</>}
+      sideEyebrow="Almost there"
+      sideTitle="Confirm it's you."
+      sideText="We check your email so receipts and security alerts reach you."
+    >
+      {notice && <div role="status" className="mt-6 rounded-2xl border border-[var(--accent)] bg-[var(--accent-soft)] p-3.5 text-sm font-semibold">{notice}</div>}
+      {error && <div role="alert" className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-sm font-semibold text-red-800">{error}</div>}
+      <form className="mt-7 space-y-5" onSubmit={verify}>
+        <Field id="verify-code" label="Verification code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="123456" className="[&_input]:text-center [&_input]:text-lg [&_input]:font-black [&_input]:tracking-[.4em]" />
+        <button type="submit" disabled={busy || code.length !== 6} className="ss-primary min-h-12 w-full disabled:cursor-not-allowed disabled:opacity-50">{busy ? <><LoaderCircle size={17} className="animate-spin" /> Checking…</> : <>Verify email <ArrowRight size={17} /></>}</button>
+      </form>
+      <p className="ss-copy mt-6 text-center text-sm">No email? Check spam, or <button type="button" onClick={resend} className="font-black text-[var(--accent-strong)] underline underline-offset-4">send a new code</button>.</p>
+      <p className="ss-copy mt-3 text-center text-sm"><Link to="/login" className="font-bold underline underline-offset-4">Back to log in</Link></p>
+    </AuthFrame>
+  );
 };
 
 export default Verify;

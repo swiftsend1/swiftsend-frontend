@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types';
+import Logo from './Logo';
 import { Check } from 'lucide-react';
 
 const paymentImage = 'https://images.pexels.com/photos/6969933/pexels-photo-6969933.jpeg?auto=compress&cs=tinysrgb&w=1200';
@@ -7,14 +8,7 @@ const handleImageFallback = (event) => {
   event.currentTarget.src = '/swiftsend-hero.svg';
 };
 
-export const BrandMark = ({ light = false }) => (
-  <span className={light ? 'grid h-10 w-10 place-items-center rounded-xl bg-[#171717]' : 'grid h-10 w-10 place-items-center rounded-xl bg-[#e3bb49] text-[#171717]'}>
-    <span className="relative block h-4 w-5">
-      <i aria-hidden="true" className={light ? 'absolute left-0 top-1 block h-1.5 w-4 rounded-full bg-white' : 'absolute left-0 top-1 block h-1.5 w-4 rounded-full bg-[#171717]'} />
-      <i aria-hidden="true" className={light ? 'absolute right-0 top-4 block h-1.5 w-5 rounded-full bg-[#e3bb49]' : 'absolute right-0 top-4 block h-1.5 w-5 rounded-full bg-[#171717]'} />
-    </span>
-  </span>
-);
+export const BrandMark = ({ light = false }) => <Logo dark={light} />;
 BrandMark.propTypes = { light: PropTypes.bool };
 
 /** The two-panel layout of the log in, sign up and password pages. */

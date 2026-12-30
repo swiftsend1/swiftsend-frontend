@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight, Home, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import DarkModeToggle from './DarkModeToggle';
+import Logo from './Logo';
 
 const Navbar = () => {
   const { isAuthenticated, signOut } = useAuth();
@@ -37,12 +38,7 @@ const Navbar = () => {
           </Link>
         ) : (
           <Link to="/" className="group flex min-w-0 shrink items-center gap-2" aria-label="SwiftSend home">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#171717] shadow-lg shadow-slate-900/20 transition group-hover:scale-105">
-              <span className="relative block h-4 w-5">
-                <i aria-hidden="true" className="absolute left-0 top-1 block h-1.5 w-4 rounded-full bg-white" />
-                <i aria-hidden="true" className="absolute right-0 top-4 block h-1.5 w-5 rounded-full bg-stellar-yellow" />
-              </span>
-            </span>
+            <Logo size={36} dark className="shadow-lg shadow-slate-900/20 transition group-hover:scale-105" />
             <span className="hidden truncate text-lg font-bold tracking-[-0.04em] text-[var(--text)] min-[390px]:inline">SwiftSend</span>
           </Link>
         )}

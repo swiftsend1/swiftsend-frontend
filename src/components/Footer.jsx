@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import Logo from './Logo';
 
 const Footer = () => {
   return (
@@ -6,12 +7,7 @@ const Footer = () => {
       <div className="mx-auto flex max-w-[1320px] flex-col gap-5">
         <div className="flex items-center justify-between gap-5">
           <Link to="/" className="inline-flex items-center gap-2.5" aria-label="SwiftSend home">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#e3bb49]">
-              <span className="relative block h-3.5 w-4">
-                <i aria-hidden="true" className="absolute left-0 top-1 block h-1.5 w-3 rounded-full bg-[#161616]" />
-                <i aria-hidden="true" className="absolute right-0 top-3 block h-1.5 w-4 rounded-full bg-[#161616]" />
-              </span>
-            </span>
+            <Logo size={32} />
             <span className="text-base font-black tracking-[-0.04em] text-white">SwiftSend</span>
           </Link>
           <div className="flex items-center gap-5">

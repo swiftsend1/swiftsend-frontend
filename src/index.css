@@ -51,3 +51,15 @@
 @keyframes ss-flow{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}
 .ss-flow{animation:ss-flow 2.6s linear infinite}
 @media (prefers-reduced-motion:reduce){.ss-flow{animation:none;stroke-dasharray:none;opacity:.5}}
+/* Display type: headlines and big numbers. */
+h1,h2,.font-display{font-family:"Bricolage Grotesque Variable",ui-sans-serif,system-ui,sans-serif;font-optical-sizing:auto}
+h1{font-stretch:92%}
+.dark{--ss-land:#2a2720}
+/* Boarding-pass receipt: notches on the tear line. */
+.ss-perf{position:relative;border-top:2px dashed var(--border)}
+.ss-perf::before,.ss-perf::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:999px;background:var(--page)}
+.ss-perf::before{left:-36px}.ss-perf::after{right:-36px}
+@media print{.ss-perf::before,.ss-perf::after{background:#fff}}
+@keyframes ss-stamp{0%{opacity:0;transform:rotate(-14deg) scale(1.6)}70%{opacity:1;transform:rotate(-8deg) scale(.96)}100%{opacity:1;transform:rotate(-8deg) scale(1)}}
+.ss-stamp{animation:ss-stamp .5s .25s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){.ss-stamp{animation:none;transform:rotate(-8deg)}}

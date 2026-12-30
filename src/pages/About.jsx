@@ -1,52 +1,57 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Compass, Eye, Globe2, HeartHandshake, Smartphone, Scale } from 'lucide-react';
-import { Flag } from '../components/ui';
+import { ArrowRight } from 'lucide-react';
 import PageHero from '../components/PageHero';
+import RouteMap from '../components/RouteMap';
 import { COUNTRY_LIST } from '../data/countries';
 
 /** Mission, vision and where SwiftSend is focused. */
 const About = () => (
-  <div className="mx-auto max-w-5xl space-y-10 pb-12">
-    <PageHero eyebrow="About us" title="Money that moves as freely as people do">
+  <div className="mx-auto max-w-6xl pb-16">
+    <PageHero title="Money should move as freely as" accent="people do.">
       SwiftSend is building connected financial infrastructure for Africa: one place where local currencies, stablecoins and payment networks work together.
     </PageHero>
 
-    <div className="grid gap-4 md:grid-cols-2">
-      <section className="ss-surface rounded-[26px] p-7">
-        <Compass size={26} style={{ color: 'var(--accent-strong)' }} />
-        <h2 className="mt-4 text-xl font-black">Our mission</h2>
-        <p className="ss-copy mt-2 text-sm leading-7">To make sending money across African borders as simple as sending a text: fair rates, fees shown before you pay, and money that arrives where people actually use it, in mobile money and bank accounts.</p>
-      </section>
-      <section className="rounded-[26px] p-7 text-white" style={{ background: 'linear-gradient(125deg,#171717,#29251a 68%,#5b4618)' }}>
-        <Eye size={26} className="text-[#e4b638]" />
-        <h2 className="mt-4 text-xl font-black">Our vision</h2>
-        <p className="mt-2 text-sm leading-7 text-white/70">A connected network where fiat, stablecoins and local payment rails work as one, so any person or business can move, convert and manage money anywhere on the continent and beyond.</p>
-      </section>
-    </div>
-
-    <section className="ss-surface rounded-[26px] p-7">
-      <div className="flex items-center gap-3"><Globe2 size={24} style={{ color: 'var(--accent-strong)' }} /><h2 className="text-xl font-black">Where we’re focused</h2></div>
-      <p className="ss-copy mt-3 text-sm leading-7">We’re starting with the corridors between Kenya, Tanzania, Uganda and Nigeria: East Africa’s mobile-money economies and West Africa’s largest market. These are places where families, freelancers and small businesses send money across borders every day, and where doing it is still slower and more expensive than it should be.</p>
-      <div className="mt-5 flex flex-wrap gap-2">
-        {COUNTRY_LIST.map((c) => <span key={c.code} className="flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-bold" style={{ borderColor: 'var(--border)' }}><Flag country={c} size={20} />{c.name}</span>)}
+    <section className="grid gap-10 border-t-2 py-10 md:grid-cols-2" style={{ borderColor: 'var(--text)' }}>
+      <div>
+        <h2 className="text-sm font-black uppercase tracking-[.14em]" style={{ color: 'var(--accent-strong)' }}>Our mission</h2>
+        <p className="font-display mt-4 text-2xl font-bold leading-snug tracking-tight sm:text-3xl">To make sending money across African borders as simple as sending a text: a fair rate, the fee shown before you pay, and money that lands where people actually use it.</p>
+      </div>
+      <div>
+        <h2 className="text-sm font-black uppercase tracking-[.14em]" style={{ color: 'var(--accent-strong)' }}>Our vision</h2>
+        <p className="font-display mt-4 text-2xl font-bold leading-snug tracking-tight sm:text-3xl">A connected network where fiat, stablecoins and local payment rails work as one, so anyone can move, convert and manage money anywhere on the continent, and beyond.</p>
       </div>
     </section>
 
-    <section className="grid gap-4 md:grid-cols-3">
-      {[
-        [Scale, 'Transparent', 'The rate and the fee are shown before you confirm. No surprises when the money lands.'],
-        [Smartphone, 'Built for mobile', 'Designed around the phones and mobile money accounts people already rely on.'],
-        [HeartHandshake, 'In your control', 'You approve every payment, and money nobody collects comes back to you.'],
-      ].map(([Icon, title, text]) => (
-        <div key={title} className="rounded-[22px] p-6" style={{ background: 'var(--accent-soft)' }}>
-          <Icon size={22} style={{ color: 'var(--accent-strong)' }} />
-          <h3 className="mt-3 text-base font-black">{title}</h3>
-          <p className="ss-copy mt-1 text-sm leading-6">{text}</p>
-        </div>
-      ))}
+    <section className="grid items-center gap-10 border-t-2 py-10 lg:grid-cols-[1fr_1.2fr]" style={{ borderColor: 'var(--text)' }}>
+      <div>
+        <h2 className="text-sm font-black uppercase tracking-[.14em]" style={{ color: 'var(--accent-strong)' }}>Where we’re starting</h2>
+        <p className="mt-4 text-base leading-7">Kenya, Tanzania, Uganda and Nigeria: East Africa’s mobile-money economies and West Africa’s largest market. Families, freelancers and small businesses send money between them every day, and it’s still slower and more expensive than it should be.</p>
+        <ul className="mt-6 grid grid-cols-2 gap-3">
+          {COUNTRY_LIST.map((c) => (
+            <li key={c.code} className="border-l-2 pl-3" style={{ borderColor: 'var(--accent)' }}>
+              <span className="font-display block text-2xl font-extrabold">{c.airport}</span>
+              <span className="ss-copy text-xs font-semibold">{c.city}, {c.name}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <RouteMap />
     </section>
 
-    <div className="flex flex-wrap justify-center gap-2">
+    <section className="border-t-2 py-10" style={{ borderColor: 'var(--text)' }}>
+      <h2 className="text-sm font-black uppercase tracking-[.14em]" style={{ color: 'var(--accent-strong)' }}>How we work</h2>
+      <dl className="mt-6 grid gap-8 md:grid-cols-3">
+        {[
+          ['Show the numbers', 'The rate and the fee come before the button, never after.'],
+          ['Start from the phone', 'Built around the mobile money accounts people already rely on.'],
+          ['Leave people in control', 'You approve every payment, and money nobody collects comes back to you.'],
+        ].map(([title, text]) => (
+          <div key={title}><dt className="font-display text-xl font-extrabold">{title}</dt><dd className="ss-copy mt-2 text-sm leading-6">{text}</dd></div>
+        ))}
+      </dl>
+    </section>
+
+    <div className="flex flex-wrap gap-3">
       <Link to="/partners" className="ss-primary ss-press min-h-12 px-6 text-sm">Partner with us <ArrowRight size={16} /></Link>
       <Link to="/demo" className="ss-press inline-flex min-h-12 items-center rounded-2xl border px-6 text-sm font-black" style={{ borderColor: 'var(--border)' }}>Try the demo</Link>
     </div>

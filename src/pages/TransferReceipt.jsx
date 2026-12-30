@@ -1,7 +1,7 @@
 import { useParams } from 'react-router-dom';
 import Receipt from '../components/Receipt';
 import { BackLink, ErrorBox, Loading } from '../components/ui';
-import { countryOf } from '../data/countries';
+import { countryOf, countryOfCurrency, stopOf } from '../data/countries';
 import { formatDateTime } from '../lib/format';
 import { money, rateText } from '../lib/money';
 import { isDirect, SENT_STATUS } from '../lib/status';
@@ -32,6 +32,7 @@ const TransferReceipt = () => {
           ['Destination', countryOf(t.recipient.countryCode).name],
           t.completedAt && ['Completed', formatDateTime(t.completedAt)],
         ]}
+        route={{ from: stopOf(countryOfCurrency(t.sourceCurrency)?.code), to: stopOf(t.recipient.countryCode) }}
         reference={t.reference}
         date={formatDateTime(t.createdAt)}
       />

@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { Briefcase, CheckCircle2, Coins, LineChart, Network } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import PageHero from '../components/PageHero';
 import { Button, Choice, ErrorBox, Field } from '../components/ui';
 import { ApiError, errorMessage } from '../lib/api';
 import { PARTNERSHIP_TYPES, sendPartnerEnquiry } from '../services/partners';
 
 const OPPORTUNITIES = [
-  { icon: Network, title: 'Payment networks and providers', text: 'Mobile money operators, banks and payout partners who want to reach more corridors.' },
-  { icon: Coins, title: 'Liquidity and stablecoins', text: 'Stablecoin issuers, exchanges and liquidity providers bridging digital dollars and local currencies.' },
-  { icon: Briefcase, title: 'Businesses', text: 'Companies that collect from customers or pay suppliers and staff across borders.' },
-  { icon: LineChart, title: 'Investors', text: 'Funds and angels backing financial infrastructure for Africa.' },
+  { title: 'Payment networks and providers', text: 'Mobile money operators, banks and payout partners who want to reach more corridors.' },
+  { title: 'Liquidity and stablecoins', text: 'Stablecoin issuers, exchanges and liquidity providers bridging digital dollars and local currencies.' },
+  { title: 'Businesses', text: 'Companies that collect from customers or pay suppliers and staff across borders.' },
+  { title: 'Investors', text: 'Funds and angels backing financial infrastructure for Africa.' },
 ];
 
 const EMPTY = { name: '', email: '', company: '', country: '', partnershipType: null, message: '', website: '' };
@@ -44,19 +44,19 @@ const Partners = () => {
 
   return (
     <div className="mx-auto max-w-6xl pb-12">
-      <PageHero eyebrow="Partners" title="Build the connected network with us">
+      <PageHero title="Build the network" accent="with us.">
         We work with payment networks, liquidity providers, businesses and investors to move money across Africa faster and more fairly.
       </PageHero>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-start">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-          {OPPORTUNITIES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="ss-surface flex gap-4 rounded-[22px] p-5">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl" style={{ background: 'var(--accent-soft)', color: 'var(--accent-strong)' }}><Icon size={20} /></span>
-              <div><h2 className="text-base font-black">{title}</h2><p className="ss-copy mt-1 text-sm leading-6">{text}</p></div>
+        <dl className="border-t-2" style={{ borderColor: 'var(--text)' }}>
+          {OPPORTUNITIES.map(({ title, text }, i) => (
+            <div key={title} className="grid grid-cols-[44px_1fr] gap-2 border-b py-5" style={{ borderColor: 'var(--border)' }}>
+              <span className="font-display text-sm font-bold tabular-nums" style={{ color: 'var(--muted)' }}>{String(i + 1).padStart(2, '0')}</span>
+              <div><dt className="font-display text-xl font-extrabold">{title}</dt><dd className="ss-copy mt-1 text-sm leading-6">{text}</dd></div>
             </div>
           ))}
-        </div>
+        </dl>
 
         <section className="ss-surface rounded-[26px] p-6 sm:p-8" aria-labelledby="enquiry-title">
           {sent ? (

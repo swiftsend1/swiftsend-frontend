@@ -1,10 +1,10 @@
 import PropTypes from 'prop-types';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, Eye, FlaskConical, Plus, Repeat, RotateCcw, TrendingUp, Upload } from 'lucide-react';
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Eye, FlaskConical, Plus, Repeat, RotateCcw, TrendingUp, Upload } from 'lucide-react';
 import Receipt from '../components/Receipt';
 import { Button, Card, Choice, ErrorBox, Field, Flag, Notice, Rows } from '../components/ui';
-import { countryOf, countryOfCurrency } from '../data/countries';
+import { countryOf, countryOfCurrency, stopOf } from '../data/countries';
 import { COINS, convert, DEMO_SENDERS, DEPOSIT_METHODS, DESTINATIONS, feeFor, FIAT, isCoin, rateBetween, swapQuote, WITHDRAW_METHODS } from '../data/demo';
 import { STABLECOINS, stablecoinOf, SWAP_MAX, SWAP_MIN } from '../data/stablecoins';
 import { formatDateTime } from '../lib/format';
@@ -342,17 +342,20 @@ export const DemoReceipt = ({ entry }) => {
     !incoming && ['Fee', show(entry.currency, entry.fee)],
     ['Details', entry.detail],
   ];
+  const stop = (currency) => (isCoin(currency) ? { code: currency, label: `${stablecoinOf(currency).name} · ${stablecoinOf(currency).network}` } : stopOf(countryOfCurrency(currency).code));
+  const route = entry.kind === 'send' || entry.kind === 'swap' ? { from: stop(entry.currency), to: stop(entry.counter.currency) }
+    : entry.kind === 'receive' ? { from: stop(entry.counter.currency), to: stop(entry.currency) } : undefined;
   return (
     <>
-      <div className="mb-4 flex items-center justify-between print:hidden">
+      <div className="mx-auto mb-4 max-w-xl print:hidden">
         <Link to="/demo" className="ss-copy inline-flex items-center gap-1.5 text-xs font-bold"><ArrowRight size={14} className="rotate-180" /> Back to the demo</Link>
-        <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-600"><Check size={14} /> Done</span>
       </div>
       <Receipt
         demo
         title={entry.title}
         amount={entry.kind === 'swap' ? `${show(entry.counter.currency, entry.counter.amount)}` : `${incoming ? '+' : '−'} ${show(entry.currency, total)}`}
-        status="Completed"
+        status={route && entry.kind !== 'swap' ? 'Landed' : 'Done'}
+        route={route}
         rows={rows}
         reference={entry.reference}
         date={formatDateTime(entry.at)}
